@@ -1,0 +1,19 @@
+max_retries: 3
+parallelism: 5
+source: IIB
+target: Mule4
+output_project_name: mule-project
+connector_versions:
+  mule_runtime: 4.6.0
+  ibm_mq_connector: 1.6.0
+  http_connector: 1.10.0
+  file_connector: 1.5.0
+  db_connector: 1.14.0
+default_http_listener:
+  host: 0.0.0.0
+  port: "8081"
+default_mq:
+  queue_manager: ${secure::mq.queueManager}
+  host: ${secure::mq.host}
+  port: ${secure::mq.port}
+  channel: ${secure::mq.channel}

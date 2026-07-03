@@ -1,0 +1,132 @@
+# Common ESQL Patterns → DataWeave Patterns
+# Based on real-world IBM IIB migration experience
+
+patterns:
+  - name: simple_field_copy
+    description: Copy a field from input to output
+    esql: |
+      SET OutputRoot.JSON.Data.orderId = InputRoot.JSON.Data.id;
+    dw: |
+      %dw 2.0
+      output application/json
+      ---
+      {
+        orderId: payload.id
+      }
+
+  - name: conditional_mapping
+    description: Conditional value assignment using IF-ELSE
+    esql: |
+      IF InputRoot.JSON.Data.status = 'ACTIVE' THEN
+        SET OutputRoot.JSON.Data.active = TRUE;
+      ELSE
+        SET OutputRoot.JSON.Data.active = FALSE;
+      END IF;
+    dw: |
+      active: if (payload.status == 'ACTIVE') true else false
+
+  - name: string_concat
+    description: Concatenate string fields
+    esql: |
+      SET OutputRoot.JSON.Data.fullName = InputRoot.JSON.Data.firstName || ' ' || InputRoot.JSON.Data.lastName;
+    dw: |
+      fullName: payload.firstName ++ ' ' ++ payload.lastName
+
+  - name: array_iteration
+    description: Iterate over an array
+    esql: |
+      DECLARE i INTEGER;
+      SET i = 1;
+      WHILE i <= CARDINALITY(InputRoot.JSON.Data.items[]) DO
+        SET OutputRoot.JSON.Data.items[i].name = InputRoot.JSON.Data.items[i].name;
+        SET i = i + 1;
+      END WHILE;
+    dw: |
+      items: payload.items map (item) -> {
+        name: item.name
+      }
+
+  - name: xml_namespace
+    description: Handle XML namespaces
+    esql: |
+      DECLARE ns NAMESPACE 'http://example.com/schema';
+      SET OutputRoot.XMLNSC.ns:Root.ns:Field = InputRoot.XMLNSC.ns:Root.ns:Field;
+    dw: |
+      %dw 2.0
+      output application/xml
+      ns ns0 http://example.com/schema
+      ---
+      {
+        ns0#Root: {
+          ns0#Field: payload.ns0#Root.ns0#Field
+        }
+      }
+
+  - name: error_handling
+    description: ESQL error handling with DECLARE HANDLER
+    esql: |
+      DECLARE EXIT HANDLER FOR SQLSTATE LIKE '%' (
+        SET OutputRoot.JSON.Data.error = MESSAGE_TEXT();
+        PROPAGATE TO LABEL 'ErrorHandler';
+      );
+    dw: |
+      // Mule equivalent uses error-handler scope:
+      // <try><error-handler><on-error-continue><logger/></on-error-continue></error-handler></try>
+
+  - name: environment_variable
+    description: Read from Environment tree
+    esql: |
+      SET OutputRoot.JSON.Data.env = Environment.Variables.ENV_NAME;
+    dw: |
+      envValue: vars.environment.Variables.ENV_NAME
+
+  - name: local_environment
+    description: Set LocalEnvironment for routing
+    esql: |
+      SET InputLocalEnvironment.Destination.MQ.DestinationData[1].queueName = 'TARGET.QUEUE';
+    dw: |
+      // Use Mule variable:
+      // <set-variable variableName="targetQueue" value="TARGET.QUEUE"/>
+
+  - name: mqmd_header
+    description: Access MQ Message Descriptor headers
+    esql: |
+      SET OutputRoot.MQMD.MsgType = 8;
+      SET OutputRoot.MQMD.CorrelId = InputRoot.MQMD.CorrelId;
+    dw: |
+      // MQMD handled via ibm-mq:publish message properties:
+      // <ibm-mq:publish><ibm-mq:message><ibm-mq:properties>#[{correlationId: attributes.headers.mqmd.CorrelId}]</ibm-mq:properties>
+
+  - name: database_select
+    description: SELECT from database in ESQL
+    esql: |
+      SET OutputRoot.JSON.Data.customer = THE(
+        SELECT c.name, c.email
+        FROM Database.customers AS c
+        WHERE c.id = CAST(InputRoot.JSON.Data.customerId AS INTEGER)
+      );
+    dw: |
+      // Replace with Mule db:select then reference result:
+      // <db:select><db:sql>SELECT name, email FROM customers WHERE id = :id</db:sql>
+      //   <db:input-parameters>#[{id: payload.customerId}]</db:input-parameters>
+      // </db:select>
+      // Then in transform: { customer: payload[0] }
+
+  - name: passthru_routing
+    description: PASSTHRU to route to external system
+    esql: |
+      PASSTHRU InputRoot.BLOB.BLOB TO OutputLocalEnvironment.Destination.HTTP.RequestURL;
+    dw: |
+      // Use http:request connector with URL from variable
+
+  - name: cast_date
+    description: Cast string to date
+    esql: |
+      DECLARE myDate DATE;
+      SET myDate = CAST(InputRoot.JSON.Data.dateString AS DATE FORMAT 'yyyyMMdd');
+      SET OutputRoot.JSON.Data.year = EXTRACT(YEAR FROM myDate);
+    dw: |
+      %dw 2.0
+      var myDate = payload.dateString as Date {format: 'yyyyMMdd'}
+      ---
+      { year: myDate.year }

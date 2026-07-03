@@ -1,0 +1,156 @@
+# Mule 4 Core Components Reference
+# Used by agents for generation guidance
+
+core_components:
+  - name: flow
+    description: Main integration flow triggered by a source (listener/scheduler)
+    xml_element: flow
+    attributes: [name, errorHandlerRef]
+    example: |
+      <flow name="processOrder" errorHandlerRef="globalErrorHandler">
+        <!-- components -->
+      </flow>
+
+  - name: sub-flow
+    description: Reusable private flow called via flow-ref; inherits caller's error handler
+    xml_element: sub-flow
+    attributes: [name]
+    example: |
+      <sub-flow name="commonTransform">
+        <!-- components -->
+      </sub-flow>
+
+  - name: flow-ref
+    description: Calls another flow or sub-flow synchronously
+    xml_element: flow-ref
+    attributes: [name]
+    example: |
+      <flow-ref name="validatePayload" doc:name="Validate"/>
+
+  - name: logger
+    description: Logs message content to runtime log
+    xml_element: logger
+    attributes: [level, message, category]
+    levels: [TRACE, DEBUG, INFO, WARN, ERROR]
+    example: |
+      <logger level="INFO" message="#['Processing: ' ++ payload.id]" doc:name="Log Order"/>
+
+  - name: set-payload
+    description: Sets the message payload
+    xml_element: set-payload
+    attributes: [value, mimeType, encoding]
+    example: |
+      <set-payload value="#[output application/json --- payload.data]" doc:name="Set Payload"/>
+
+  - name: set-variable
+    description: Creates or updates a Mule variable
+    xml_element: set-variable
+    attributes: [variableName, value]
+    example: |
+      <set-variable variableName="orderId" value="#[payload.id]"/>
+
+  - name: choice
+    description: Routes message to first matching condition (like switch/case)
+    xml_element: choice
+    children: [when, otherwise]
+    example: |
+      <choice doc:name="Route by Status">
+        <when expression="#[payload.status == 'ACTIVE']">
+          <logger message="Active order"/>
+        </when>
+        <when expression="#[payload.status == 'PENDING']">
+          <logger message="Pending order"/>
+        </when>
+        <otherwise>
+          <logger message="Unknown status"/>
+        </otherwise>
+      </choice>
+
+  - name: scatter-gather
+    description: Sends message to multiple routes concurrently; aggregates results
+    xml_element: scatter-gather
+    attributes: [timeout, maxConcurrency, target, targetValue]
+    example: |
+      <scatter-gather doc:name="Fan-Out">
+        <route>
+          <ibm-mq:publish config-ref="ibmMqConfig" destination="QUEUE.A"/>
+        </route>
+        <route>
+          <http:request config-ref="httpRequestConfig" method="POST" path="/notify"/>
+        </route>
+      </scatter-gather>
+
+  - name: for-each
+    description: Iterates over a collection processing each element
+    xml_element: foreach
+    attributes: [collection, itemVariableName, counterVariableName, batchSize, rootMessageVariableName]
+    example: |
+      <foreach collection="#[payload.items]" itemVariableName="item" doc:name="Process Items">
+        <logger message="#['Processing item: ' ++ vars.item.id]"/>
+      </foreach>
+
+  - name: try
+    description: Scope that catches errors; wraps operations with error handling
+    xml_element: try
+    attributes: [transactionalAction, transactionType]
+    example: |
+      <try doc:name="Safe DB Write" transactionalAction="ALWAYS_BEGIN">
+        <db:insert config-ref="dbConfig"><db:sql>INSERT INTO orders...</db:sql></db:insert>
+        <error-handler>
+          <on-error-continue type="DB:CONNECTIVITY">
+            <logger level="ERROR" message="#[error.description]"/>
+          </on-error-continue>
+        </error-handler>
+      </try>
+
+  - name: until-successful
+    description: Retries an operation until it succeeds or max retries exceeded
+    xml_element: until-successful
+    attributes: [maxRetries, millisBetweenRetries]
+    example: |
+      <until-successful maxRetries="3" millisBetweenRetries="5000" doc:name="Retry HTTP">
+        <http:request config-ref="httpRequestConfig" method="POST" path="/submit"/>
+      </until-successful>
+
+  - name: async
+    description: Executes sub-scope asynchronously (fire and forget)
+    xml_element: async
+    example: |
+      <async doc:name="Async Audit">
+        <logger level="DEBUG" message="Async audit log"/>
+      </async>
+
+  - name: raise-error
+    description: Throws an error to trigger error handling
+    xml_element: raise-error
+    attributes: [type, description]
+    example: |
+      <raise-error type="APP:VALIDATION_FAILED" description="#['Invalid input: ' ++ payload.field]"/>
+
+  - name: ee-transform
+    description: DataWeave transformation using ee:transform (EE only)
+    xml_element: ee:transform
+    children: [ee:message, ee:variables]
+    example: |
+      <ee:transform doc:name="Map to Order">
+        <ee:message>
+          <ee:set-payload><![CDATA[%dw 2.0
+      output application/json
+      ---
+      {orderId: payload.id, status: upper(payload.status)}]]></ee:set-payload>
+        </ee:message>
+        <ee:variables>
+          <ee:set-variable variableName="orderRef"><![CDATA["ORD-" ++ payload.id]]></ee:set-variable>
+        </ee:variables>
+      </ee:transform>
+
+  - name: error-handler
+    description: Handles errors within a flow scope
+    xml_element: error-handler
+    children: [on-error-propagate, on-error-continue]
+    example: |
+      <error-handler>
+        <on-error-propagate type="ANY" enableNotifications="true">
+          <logger level="ERROR" message="#[error.description]"/>
+        </on-error-propagate>
+      </error-handler>

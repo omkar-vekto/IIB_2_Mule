@@ -1,0 +1,26 @@
+CREATE COMPUTE MODULE SimpleOrderModule
+  CREATE FUNCTION Main() RETURNS BOOLEAN
+  BEGIN
+    DECLARE orderId CHARACTER InputRoot.JSON.Data.id;
+    DECLARE orderStatus CHARACTER InputRoot.JSON.Data.status;
+    DECLARE amount DECIMAL InputRoot.JSON.Data.amount;
+
+    SET OutputRoot.JSON.Data.orderId = orderId;
+    SET OutputRoot.JSON.Data.status = UPPER(orderStatus);
+    SET OutputRoot.JSON.Data.totalAmount = ROUND(amount, 2);
+    SET OutputRoot.JSON.Data.processedAt = CURRENT_TIMESTAMP;
+    SET OutputRoot.JSON.Data.customerName = InputRoot.JSON.Data.firstName || ' ' || InputRoot.JSON.Data.lastName;
+
+    IF orderStatus = 'PENDING' THEN
+      SET OutputRoot.JSON.Data.priority = 'HIGH';
+    ELSEIF orderStatus = 'ACTIVE' THEN
+      SET OutputRoot.JSON.Data.priority = 'NORMAL';
+    ELSE
+      SET OutputRoot.JSON.Data.priority = 'LOW';
+    END IF;
+
+    SET OutputRoot.JSON.Data.itemCount = CARDINALITY(InputRoot.JSON.Data.items[]);
+
+    RETURN TRUE;
+  END;
+END MODULE;

@@ -1,0 +1,287 @@
+# IBM Integration Bus / ACE Java API Knowledge Catalog
+# Consumed by JavaApiRegistry — analysis logic must not hardcode mappings.
+
+apis:
+  - api_name: MbMessage
+    package: com.ibm.broker.plugin
+    display_name: MbMessage
+    purpose: Core message tree access in JavaCompute
+    runtime_behaviour: Wraps the IBM message assembly tree for read/write in Java nodes
+    migration_strategy: generate_wrapper
+    mule_equivalent: org.mule.runtime.api.message.Message
+    replacement_class: org.mule.runtime.api.message.Message
+    automatic_migration_supported: false
+    helper_class_rules:
+      - wrap_evaluate_with_mule_event_context
+      - map_mbmessage_to_message_accessor
+    dependency_requirements:
+      - mule-java-module
+    validation_rules:
+      - ibm_message_api
+    confidence: 0.75
+    automation_level: PARTIAL
+    migration_status: partial
+    categories: [message_tree, core]
+    manual_review_conditions:
+      - condition: mbmessage_tree_access
+        reason: MbMessage tree navigation requires helper wrapper around Mule Message API
+        severity: warning
+
+  - api_name: MbMessageAssembly
+    package: com.ibm.broker.plugin
+    display_name: MbMessageAssembly
+    purpose: Access full message assembly including local environment
+    runtime_behaviour: Passed to JavaCompute evaluate() entrypoint
+    migration_strategy: generate_wrapper
+    mule_equivalent: org.mule.runtime.api.event.Event
+    replacement_class: org.mule.runtime.api.event.Event
+    automatic_migration_supported: false
+    helper_class_rules:
+      - replace_evaluate_signature_with_event
+    dependency_requirements:
+      - mule-java-module
+    confidence: 0.8
+    automation_level: PARTIAL
+    categories: [message_tree, core]
+
+  - api_name: MbElement
+    package: com.ibm.broker.plugin
+    purpose: Navigate and mutate message tree elements
+    runtime_behaviour: Element-level tree traversal API
+    migration_strategy: convert_to_dataweave
+    mule_equivalent: DataWeave payload navigation
+    replacement_class: ""
+    automatic_migration_supported: false
+    helper_class_rules:
+      - prefer_dataweave_for_tree_navigation
+    confidence: 0.65
+    automation_level: PARTIAL
+    categories: [message_tree, transformation]
+    manual_review_conditions:
+      - condition: mbelement_navigation
+        reason: MbElement loops often map to DataWeave but complex cases need manual review
+        severity: warning
+
+  - api_name: MbBroker
+    package: com.ibm.broker.plugin
+    purpose: Access integration node broker runtime
+    runtime_behaviour: Broker administration and runtime services
+    migration_strategy: manual_migration
+    mule_equivalent: Mule runtime / custom service
+    automatic_migration_supported: false
+    confidence: 0.4
+    automation_level: NONE
+    categories: [runtime, admin]
+
+  - api_name: MbInputTerminal
+    package: com.ibm.broker.plugin
+    purpose: JavaCompute input terminal access
+    runtime_behaviour: Used in legacy JavaCompute patterns
+    migration_strategy: java_module
+    mule_equivalent: Mule flow processor chain
+    automatic_migration_supported: false
+    confidence: 0.6
+    categories: [flow_control]
+
+  - api_name: MbOutputTerminal
+    package: com.ibm.broker.plugin
+    purpose: JavaCompute output terminal routing
+    runtime_behaviour: Controls alternate output terminals
+    migration_strategy: replace_mule_processor
+    mule_equivalent: choice / flow-ref
+    automatic_migration_supported: false
+    confidence: 0.55
+    categories: [routing]
+
+  - api_name: MbException
+    package: com.ibm.broker.plugin
+    purpose: IBM integration exception base type
+    runtime_behaviour: Thrown for integration errors
+    migration_strategy: replace_mule_processor
+    mule_equivalent: raise-error
+    automatic_migration_supported: true
+    confidence: 0.85
+    categories: [error_handling]
+
+  - api_name: MbRecoverableException
+    package: com.ibm.broker.plugin
+    purpose: Recoverable integration exception
+    migration_strategy: replace_mule_processor
+    mule_equivalent: raise-error (retryable)
+    automatic_migration_supported: true
+    confidence: 0.8
+    categories: [error_handling]
+
+  - api_name: MbUserException
+    package: com.ibm.broker.plugin
+    purpose: User-defined integration exception
+    migration_strategy: replace_mule_processor
+    mule_equivalent: raise-error
+    automatic_migration_supported: true
+    confidence: 0.85
+    categories: [error_handling]
+
+  - api_name: MbXPath
+    package: com.ibm.broker.plugin
+    purpose: XPath evaluation against message tree
+    runtime_behaviour: XML XPath queries on message content
+    migration_strategy: convert_to_dataweave
+    mule_equivalent: DataWeave XPath functions
+    automatic_migration_supported: false
+    confidence: 0.7
+    categories: [xml, transformation]
+
+  - api_name: MbSQLStatement
+    package: com.ibm.broker.plugin
+    purpose: Database access from Java
+    runtime_behaviour: JDBC execution via integration node
+    migration_strategy: replace_mule_connector
+    mule_equivalent: db:select / db:insert / db:update
+    automatic_migration_supported: false
+    dependency_requirements:
+      - mule-db-connector
+    confidence: 0.75
+    categories: [database]
+
+  - api_name: MbJavaComputeNode
+    package: com.ibm.broker.javacompute
+    purpose: JavaCompute node runtime support
+    migration_strategy: java_module
+    mule_equivalent: java:invoke / java:invoke-static
+    automatic_migration_supported: false
+    confidence: 0.7
+    categories: [javacompute]
+
+  - api_name: MbMessageFlow
+    package: com.ibm.broker.plugin
+    purpose: Message flow metadata access
+    migration_strategy: manual_migration
+    mule_equivalent: flow properties / vars
+    confidence: 0.5
+    categories: [runtime]
+
+  - api_name: MbGlobalMap
+    package: com.ibm.broker.plugin
+    purpose: Integration server global map
+    migration_strategy: replace_mule_connector
+    mule_equivalent: Object Store
+    automatic_migration_supported: false
+    confidence: 0.55
+    categories: [shared_state]
+
+  - api_name: MbService
+    package: com.ibm.broker.plugin
+    purpose: Integration service invocation
+    migration_strategy: replace_mule_connector
+    mule_equivalent: flow-ref / http:request
+    confidence: 0.5
+    categories: [service]
+
+  - api_name: MbNode
+    package: com.ibm.broker.plugin
+    purpose: Base integration node type
+    migration_strategy: manual_migration
+    confidence: 0.45
+    categories: [runtime]
+
+  - api_name: MbXMLNSC
+    package: com.ibm.broker.plugin
+    purpose: XMLNSC domain access from Java
+    migration_strategy: convert_to_dataweave
+    mule_equivalent: DataWeave XML output
+    confidence: 0.7
+    categories: [xml]
+
+  - api_name: MbJSON
+    package: com.ibm.broker.plugin
+    purpose: JSON domain access from Java
+    migration_strategy: convert_to_dataweave
+    mule_equivalent: DataWeave JSON
+    confidence: 0.8
+    categories: [json]
+
+  - api_name: MbBLOB
+    package: com.ibm.broker.plugin
+    purpose: Binary domain access from Java
+    migration_strategy: keep_java_helper
+    mule_equivalent: payload as Binary
+    confidence: 0.65
+    categories: [binary]
+
+packages:
+  - package_pattern: com.ibm.broker.plugin.*
+    display_name: IBM Broker Plugin API
+    purpose: Core IBM integration Java plugin APIs
+    migration_strategy: generate_wrapper
+    mule_equivalent: Mule Java module + helper classes
+    automatic_migration_supported: false
+    dependency_requirements:
+      - mule-java-module
+    validation_rules:
+      - ibm_broker_package
+    confidence: 0.7
+    automation_level: PARTIAL
+
+  - package_pattern: com.ibm.broker.javacompute.*
+    display_name: IBM JavaCompute API
+    purpose: JavaCompute-specific runtime APIs
+    migration_strategy: java_module
+    mule_equivalent: java:invoke-static
+    confidence: 0.75
+    automation_level: PARTIAL
+
+  - package_pattern: com.ibm.mq.*
+    display_name: IBM MQ Client API
+    purpose: Direct MQ client usage from Java
+    migration_strategy: replace_mule_connector
+    mule_equivalent: ibm-mq:publish / ibm-mq:listener
+    dependency_requirements:
+      - mule-ibm-mq-connector
+    confidence: 0.8
+    categories: [mq, transport]
+
+third_party:
+  - package_pattern: java.sql.*
+    display_name: JDBC
+    migration_strategy: replace_mule_connector
+    mule_equivalent: db:select
+    dependency_requirements:
+      - mule-db-connector
+    confidence: 0.85
+    categories: [database]
+
+  - package_pattern: org.apache.http.*
+    display_name: Apache HTTP Client
+    migration_strategy: replace_mule_connector
+    mule_equivalent: http:request
+    dependency_requirements:
+      - mule-http-connector
+    confidence: 0.85
+    categories: [http]
+
+  - package_pattern: javax.xml.xpath.*
+    display_name: JAXP XPath
+    migration_strategy: convert_to_dataweave
+    mule_equivalent: DataWeave XML functions
+    confidence: 0.75
+    categories: [xml]
+
+validation_rules:
+  ibm_message_api:
+    message: IBM MbMessage API requires helper wrapper migration
+    severity: warning
+  ibm_broker_package:
+    message: IBM broker package imports require Java module refactoring
+    severity: warning
+  reflection_usage:
+    message: Java reflection may not translate directly to Mule runtime
+    severity: warning
+  native_code:
+    message: JNI/native code requires manual platform review
+    severity: error
+  unsupported_library:
+    message: Third-party library has no registered Mule equivalent
+    severity: warning
+  missing_helper_plan:
+    message: Helper class generation plan required but not produced
+    severity: error

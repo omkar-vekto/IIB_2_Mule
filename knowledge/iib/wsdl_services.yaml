@@ -1,0 +1,51 @@
+# WSDL / SOAP service migration knowledge
+version: "1.0"
+
+service_patterns:
+  soap_provider:
+    iib_node: SOAPInput
+    mule_connector: apikit-soap
+    config_element: apikit-soap:config
+    processor: apikit-soap:router
+    confidence: 0.9
+  soap_consumer:
+    iib_node: SOAPRequest
+    mule_connector: wsc
+    config_element: wsc:config
+    processor: wsc:consume
+    confidence: 0.88
+
+binding_styles:
+  document_literal:
+    apikit_pattern: document
+    confidence: 0.9
+  rpc_encoded:
+    apikit_pattern: rpc
+    confidence: 0.5
+    manual_review: true
+
+fault_mapping:
+  default_strategy: raise-error
+  mule_error_type: SOAP:FAULT
+
+security_patterns:
+  ws_security:
+    status: manual_review
+    recommendation: Configure TLS and WS-Security policies in Mule
+  basic_auth:
+    status: partial
+    recommendation: Map to HTTP Basic authentication on API gateway
+
+validation_rules:
+  missing_operations:
+    severity: error
+    message: WSDL defines no operations
+  missing_messages:
+    severity: warning
+    message: Operation references undefined message
+  orphan_wsdl:
+    severity: warning
+    message: WSDL is not referenced by any SOAP node
+  missing_schema_link:
+    severity: warning
+    message: WSDL schema namespace not matched to project XSD

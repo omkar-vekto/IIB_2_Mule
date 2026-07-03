@@ -1,0 +1,11 @@
+provider: env
+model: ${GEMINI_MODEL}
+temperature: 0.1
+top_p: ${LLM_TOP_P}
+top_k: ${LLM_TOP_K}
+max_tokens: ${LLM_MAX_OUTPUT_TOKENS}
+timeout_seconds: ${LLM_TIMEOUT}
+max_retries: ${MAX_RETRIES}
+retry_wait_seconds: ${LLM_RETRY_WAIT_SECONDS}
+max_concurrent_calls: ${MAX_CONCURRENT_LLM_CALLS}
+enabled: true

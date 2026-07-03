@@ -1,0 +1,248 @@
+# DataWeave 2.0 Functions Reference
+# Based on MuleSoft official documentation
+
+core_functions:
+  # ---- String ----
+  - name: upper
+    signature: "upper(value: String): String"
+    description: Converts string to uppercase
+    example: "upper('hello') // 'HELLO'"
+
+  - name: lower
+    signature: "lower(value: String): String"
+    description: Converts string to lowercase
+    example: "lower('HELLO') // 'hello'"
+
+  - name: trim
+    signature: "trim(value: String): String"
+    description: Removes leading and trailing whitespace
+    example: "trim('  hello  ') // 'hello'"
+
+  - name: ltrim
+    signature: "ltrim(value: String): String"
+    description: Removes leading whitespace
+    module: dw::core::Strings
+
+  - name: rtrim
+    signature: "rtrim(value: String): String"
+    description: Removes trailing whitespace
+    module: dw::core::Strings
+
+  - name: contains
+    signature: "contains(value: String, search: String | Regex): Boolean"
+    description: Checks if string contains substring
+    example: "contains('hello world', 'world') // true"
+
+  - name: startsWith
+    signature: "startsWith(value: String, prefix: String): Boolean"
+    example: "startsWith('order-123', 'order') // true"
+
+  - name: endsWith
+    signature: "endsWith(value: String, suffix: String): Boolean"
+    example: "endsWith('order-123', '-123') // true"
+
+  - name: replace
+    signature: "replace(value: String) with (replacement: String) using (search: String | Regex)"
+    description: Replace occurrences in a string
+    example: "replace('foo bar') with 'baz' using 'bar' // 'foo baz'"
+
+  - name: substring
+    signature: "substring(value: String, from: Number, to: Number): String"
+    description: Extract substring
+    example: "substring('hello world', 0, 5) // 'hello'"
+
+  - name: splitBy
+    signature: "splitBy(value: String, separator: String | Regex): Array<String>"
+    example: "splitBy('a,b,c', ',') // ['a', 'b', 'c']"
+
+  - name: joinBy
+    signature: "joinBy(items: Array, separator: String): String"
+    example: "joinBy(['a','b','c'], ',') // 'a,b,c'"
+
+  - name: match
+    signature: "match(value: String, regex: Regex): Array<String>"
+    example: "match('abc123', /[0-9]+/) // ['123']"
+
+  - name: scan
+    signature: "scan(value: String, regex: Regex): Array<Array<String>>"
+    description: Finds all regex matches
+
+  - name: sizeOf
+    signature: "sizeOf(value: Array | Object | String | Binary): Number"
+    description: Returns count of items in array/string/object
+    example: "sizeOf([1,2,3]) // 3"
+
+  # ---- Arrays ----
+  - name: map
+    signature: "(items: Array<T>, mapper: (T, Number) -> R): Array<R>"
+    description: Transform each element in array
+    example: |
+      payload.items map (item, index) -> {
+        id: item.id,
+        position: index
+      }
+
+  - name: filter
+    signature: "(items: Array<T>, condition: (T, Number) -> Boolean): Array<T>"
+    description: Filter array elements by condition
+    example: "payload.items filter (item) -> item.active == true"
+
+  - name: reduce
+    signature: "(items: Array<T>, accumulator: (R, T) -> R, initial: R): R"
+    description: Reduce array to single value
+    example: "payload.amounts reduce ((acc, item) -> acc + item)"
+
+  - name: groupBy
+    signature: "(items: Array<T>, keyFn: (T) -> String): Object"
+    description: Group array elements by key function
+    example: "payload.items groupBy (item) -> item.category"
+
+  - name: distinctBy
+    signature: "(items: Array<T>, criteria: (T) -> Any): Array<T>"
+    description: Remove duplicates based on criteria
+    example: "payload.items distinctBy (item) -> item.id"
+
+  - name: orderBy
+    signature: "(items: Array<T>, criteria: (T) -> Comparable): Array<T>"
+    description: Sort array by criteria
+    example: "payload.items orderBy (item) -> item.price"
+
+  - name: flatten
+    signature: "(items: Array<Array<T>>): Array<T>"
+    description: Flatten nested arrays
+    example: "flatten([[1,2],[3,4]]) // [1,2,3,4]"
+
+  - name: flatMap
+    signature: "(items: Array<T>, mapper: (T) -> Array<R>): Array<R>"
+    description: Map then flatten
+    example: "payload.orders flatMap (order) -> order.items"
+
+  - name: first
+    signature: "(items: Array<T>): T | Null"
+    description: First element or null
+    example: "payload.items[0] or first(payload.items)"
+
+  - name: last
+    signature: "(items: Array<T>): T | Null"
+    description: Last element
+    example: "payload.items[-1]"
+
+  - name: indexOf
+    signature: "(items: Array<T>, element: T): Number"
+    description: Index of element (-1 if not found)
+
+  # ---- Objects ----
+  - name: mapObject
+    signature: "(obj: Object, mapper: (value, key, index) -> Object): Object"
+    description: Transform object key-value pairs
+    example: |
+      payload mapObject (value, key) -> {
+        (upper(key as String)): value
+      }
+
+  - name: pluck
+    signature: "(obj: Object, mapper: (value, key, index) -> T): Array<T>"
+    description: Extract values from object into array
+    example: "payload pluck (v, k) -> k as String"
+
+  - name: keysOf
+    signature: "(obj: Object): Array<String>"
+    description: Get all keys of object
+    example: "keysOf(payload) // ['id', 'name', ...]"
+
+  - name: valuesOf
+    signature: "(obj: Object): Array<Any>"
+    description: Get all values of object
+
+  - name: entriesOf
+    signature: "(obj: Object): Array<{key: String, value: Any}>"
+    description: Get key-value pairs
+
+  - name: mergeWith
+    signature: "(obj1: Object, obj2: Object): Object"
+    description: Merge two objects; obj2 wins on conflicts
+
+  # ---- Type conversion ----
+  - name: as
+    description: Type coercion operator
+    examples:
+      - "payload.amount as Number"
+      - "payload.dateStr as Date {format: 'yyyy-MM-dd'}"
+      - "payload.flag as Boolean"
+      - "payload.data as String"
+
+  - name: default
+    description: Null-coalescing operator; returns right-hand side if left is null
+    example: "payload.name default 'Unknown'"
+
+  # ---- Conditional ----
+  - name: if_else
+    description: Ternary conditional expression
+    example: "if (payload.active) 'YES' else 'NO'"
+
+  - name: pattern_match
+    description: Match expression for type/value switching
+    example: |
+      payload.type match {
+        case "ORDER" -> "Processing order"
+        case "INVOICE" -> "Processing invoice"
+        else -> "Unknown type"
+      }
+
+  # ---- Date/Time ----
+  - name: now
+    signature: "now(): DateTime"
+    example: "now() // current datetime"
+
+  - name: date_arithmetic
+    description: Add or subtract intervals
+    example: "(now() + |P1D|) // tomorrow"
+
+  # ---- IO / format ----
+  - name: read
+    signature: "read(content: String | Binary, mimeType: String): Any"
+    description: Parse string/binary as specified mime type
+    example: "read(payload, 'application/json')"
+
+  - name: write
+    signature: "write(value: Any, mimeType: String): String"
+    description: Serialize value to string in specified format
+    example: "write(payload, 'application/xml')"
+
+output_formats:
+  json:
+    directive: "output application/json"
+    notes: Default streaming-friendly output
+
+  xml:
+    directive: "output application/xml"
+    namespaces_example: |
+      %dw 2.0
+      output application/xml
+      ns ns0 http://example.com/ns
+      ---
+      { ns0#Root: { ns0#Field: payload.value } }
+
+  csv:
+    directive: "output application/csv"
+    options: "separator=',' header=true"
+    example: |
+      %dw 2.0
+      output application/csv separator=",", header=true
+      ---
+      payload.records map (r) -> {
+        id: r.id,
+        name: r.name
+      }
+
+  flat_file:
+    directive: "output application/flatfile"
+    notes: Used for fixed-width/COBOL style
+
+imports:
+  strings_module: "import * from dw::core::Strings"
+  arrays_module: "import * from dw::core::Arrays"
+  objects_module: "import * from dw::core::Objects"
+  url_module: "import * from dw::core::URL"
+  crypto_module: "import * from dw::Crypto"
+  datetime_module: "import * from dw::core::Dates"

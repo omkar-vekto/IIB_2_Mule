@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ecore:EObject xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore"
+               xmlns:ComIbmSOAPInputNode="com.ibm.broker.config.appdev.nodes.SOAPInputNode"
+               xmlns:ComIbmComputeNode="com.ibm.broker.config.appdev.nodes.ComputeNode"
+               xmlns:ComIbmDatabaseNode="com.ibm.broker.config.appdev.nodes.DatabaseNode"
+               xmlns:ComIbmSOAPReplyNode="com.ibm.broker.config.appdev.nodes.SOAPReplyNode">
+  <composition>
+    <nodes xmi:type="ComIbmSOAPInputNode:SOAPInputNode" xmi:id="SOAPIn1" name="SOAP Input"
+      wsdlFile="CustomerService.wsdl" portName="CustomerServicePort" serviceName="CustomerService">
+      <terminals name="out" labelName="out"/>
+      <terminals name="failure" labelName="failure"/>
+    </nodes>
+    <nodes xmi:type="ComIbmComputeNode:ComputeNode" xmi:id="Compute1" name="Prepare Query"
+      computeExpression="CustomerService#CustomerModule">
+      <terminals name="in" labelName="in"/>
+      <terminals name="out" labelName="out"/>
+    </nodes>
+    <nodes xmi:type="ComIbmDatabaseNode:DatabaseNode" xmi:id="DB1" name="Get Customer"
+      dataSourceName="CustomerDB">
+      <terminals name="in" labelName="in"/>
+      <terminals name="out" labelName="out"/>
+    </nodes>
+    <nodes xmi:type="ComIbmSOAPReplyNode:SOAPReplyNode" xmi:id="SOAPReply1" name="SOAP Reply">
+      <terminals name="in" labelName="in"/>
+    </nodes>
+    <connections xmi:id="conn1" sourceNode="SOAPIn1" sourceTerminalName="out"
+      targetNode="Compute1" targetTerminalName="in"/>
+    <connections xmi:id="conn2" sourceNode="Compute1" sourceTerminalName="out"
+      targetNode="DB1" targetTerminalName="in"/>
+    <connections xmi:id="conn3" sourceNode="DB1" sourceTerminalName="out"
+      targetNode="SOAPReply1" targetTerminalName="in"/>
+  </composition>
+</ecore:EObject>

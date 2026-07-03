@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ecore:EObject xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore"
+               xmlns:ComIbmMQInputNode="com.ibm.broker.config.appdev.nodes.MQInputNode"
+               xmlns:ComIbmComputeNode="com.ibm.broker.config.appdev.nodes.ComputeNode"
+               xmlns:ComIbmMQOutputNode="com.ibm.broker.config.appdev.nodes.MQOutputNode">
+  <composition>
+    <nodes xmi:type="ComIbmMQInputNode:MQInputNode" xmi:id="MQInput1" name="MQ Input"
+      queueName="ORDER.IN.QUEUE" transactionMode="Automatic">
+      <terminals name="out" labelName="out"/>
+      <terminals name="failure" labelName="failure"/>
+    </nodes>
+    <nodes xmi:type="ComIbmComputeNode:ComputeNode" xmi:id="Compute1" name="Transform Order"
+      computeExpression="SimpleOrderFlow#SimpleOrderModule">
+      <terminals name="in" labelName="in"/>
+      <terminals name="out" labelName="out"/>
+      <terminals name="failure" labelName="failure"/>
+    </nodes>
+    <nodes xmi:type="ComIbmMQOutputNode:MQOutputNode" xmi:id="MQOutput1" name="MQ Output"
+      queueName="ORDER.OUT.QUEUE" transactionMode="Automatic">
+      <terminals name="in" labelName="in"/>
+    </nodes>
+    <connections xmi:id="conn1" sourceNode="MQInput1" sourceTerminalName="out"
+      targetNode="Compute1" targetTerminalName="in"/>
+    <connections xmi:id="conn2" sourceNode="Compute1" sourceTerminalName="out"
+      targetNode="MQOutput1" targetTerminalName="in"/>
+  </composition>
+</ecore:EObject>

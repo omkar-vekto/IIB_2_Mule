@@ -1,0 +1,55 @@
+# IIB Error Handling → Mule Error Handling Patterns
+
+patterns:
+  - iib_pattern: failure_terminal
+    description: IIB node failure terminal routes to error handler
+    mule_pattern: error-handler in flow or try scope
+    mule_xml: |
+      <flow name="exampleFlow">
+        <!-- main processing -->
+        <error-handler>
+          <on-error-propagate type="ANY">
+            <logger level="ERROR" message="#[error.description]"/>
+            <raise-error type="APP:PROCESSING_ERROR" description="#[error.description]"/>
+          </on-error-propagate>
+        </error-handler>
+      </flow>
+
+  - iib_pattern: trycatch_node
+    description: IIB TryCatch node wraps a section with catch handling
+    mule_pattern: try scope with error-handler
+    mule_xml: |
+      <try doc:name="TryCatch">
+        <!-- steps that may fail -->
+        <error-handler>
+          <on-error-continue type="ANY">
+            <logger level="WARN" message="#[error.description]"/>
+          </on-error-continue>
+        </error-handler>
+      </try>
+
+  - iib_pattern: throw_node
+    description: IIB Throw node raises a user-defined exception
+    mule_pattern: raise-error
+    mule_xml: |
+      <raise-error type="APP:VALIDATION_ERROR" description="Validation failed: #[payload.errorMessage]"/>
+
+  - iib_pattern: exception_list
+    description: IIB ExceptionList in message tree
+    mule_pattern: error.cause / error.description
+    mule_xml: |
+      <!-- Access via: #[error.cause] or #[error.errorMessage.cause] -->
+      <logger level="ERROR" message="#[error.description ++ ' | ' ++ (error.cause.message default '')]"/>
+
+  - iib_pattern: global_error_handler
+    description: Flow-level catch-all using IIB error flow
+    mule_pattern: global error-handler referenced in each flow
+    mule_xml: |
+      <!-- In global-config.xml -->
+      <error-handler name="globalErrorHandler">
+        <on-error-propagate enableNotifications="true" logException="true">
+          <logger level="ERROR" message="#['Error in flow: ' ++ flow.name ++ ' | ' ++ error.description]"/>
+        </on-error-propagate>
+      </error-handler>
+      <!-- In each flow: -->
+      <flow name="myFlow" errorHandlerRef="globalErrorHandler">

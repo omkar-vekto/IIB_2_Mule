@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>IIB → Mule 4 Migration Report</title>
+  <style>
+    :root {
+      --primary: #0052cc;
+      --success: #28a745;
+      --warning: #ffc107;
+      --danger: #dc3545;
+      --info: #17a2b8;
+      --light: #f8f9fa;
+      --dark: #343a40;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f5; color: #333; }
+    header { background: var(--primary); color: white; padding: 24px 40px; }
+    header h1 { font-size: 1.8rem; }
+    header p { opacity: 0.85; margin-top: 4px; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 24px 40px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin: 24px 0; }
+    .card { background: white; border-radius: 8px; padding: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+    .card h3 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: .5px; color: #666; margin-bottom: 8px; }
+    .card .value { font-size: 2rem; font-weight: 700; }
+    .card .value.green { color: var(--success); }
+    .card .value.orange { color: #fd7e14; }
+    .card .value.red { color: var(--danger); }
+    .progress-bar-wrap { background: #e9ecef; border-radius: 8px; height: 20px; margin: 8px 0; overflow: hidden; }
+    .progress-bar { height: 100%; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-size: 0.8rem; font-weight: 600; transition: width .5s; }
+    .section { background: white; border-radius: 8px; padding: 24px; margin: 20px 0; box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+    .section h2 { font-size: 1.2rem; font-weight: 700; margin-bottom: 16px; border-bottom: 2px solid var(--primary); padding-bottom: 8px; color: var(--primary); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th { background: var(--primary); color: white; padding: 10px 14px; text-align: left; }
+    td { padding: 10px 14px; border-bottom: 1px solid #e9ecef; }
+    tr:nth-child(even) td { background: #f8f9fa; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.78rem; font-weight: 600; }
+    .badge-success { background: #d4edda; color: #155724; }
+    .badge-warning { background: #fff3cd; color: #856404; }
+    .badge-danger { background: #f8d7da; color: #721c24; }
+    .badge-info { background: #d1ecf1; color: #0c5460; }
+    .complexity-badge { padding: 4px 14px; border-radius: 20px; color: white; font-weight: 600; background: #28a745; }
+    .risk-icon { font-size: 1.2rem; }
+    footer { text-align: center; padding: 20px; color: #999; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>IIB/ACE → Mule 4 Migration Report</h1>
+  <p>Generated: 2026-06-25 19:16:09 | Migration ID: DEMO-2026 | Source: samples\migration-analysis.json</p>
+</header>
+<div class="container">
+
+  <!-- Summary Cards -->
+  <div class="grid">
+    <div class="card">
+      <h3>Applications</h3>
+      <div class="value">1</div>
+    </div>
+    <div class="card">
+      <h3>Flows</h3>
+      <div class="value">1</div>
+    </div>
+    <div class="card">
+      <h3>Subflows</h3>
+      <div class="value">0</div>
+    </div>
+    <div class="card">
+      <h3>ESQL Modules</h3>
+      <div class="value">1</div>
+    </div>
+    <div class="card">
+      <h3>Schemas (XSD)</h3>
+      <div class="value">0</div>
+    </div>
+    <div class="card">
+      <h3>Services (WSDL)</h3>
+      <div class="value">0</div>
+    </div>
+    <div class="card">
+      <h3>Java Assets</h3>
+      <div class="value green">0</div>
+    </div>
+    <div class="card">
+      <h3>Complexity</h3>
+      <div style="margin-top:8px;"><span class="complexity-badge">LOW</span></div>
+    </div>
+  </div>
+
+  <!-- Automation Coverage -->
+  <div class="section">
+    <h2>Automation Coverage</h2>
+    <div style="display:flex;gap:40px;align-items:center;">
+      <div style="flex:1;">
+        <p style="margin-bottom:6px;font-weight:600;">Automated Conversion: 60.0%</p>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar" style="width:60.0%;background:#ffc107;">
+            60.0%
+          </div>
+        </div>
+        <p style="margin-top:6px;font-weight:600;">Manual Effort Required: 40.0%</p>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar" style="width:40.0%;background:#dc3545;">
+            40.0%
+          </div>
+        </div>
+      </div>
+      <div style="text-align:center;padding:20px;">
+        <div style="font-size:3rem;font-weight:800;color:#ffc107;">60.0%</div>
+        <div style="font-size:1rem;color:#666;">Overall Automation</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Node Distribution -->
+  <div class="section">
+    <h2>Source Inventory – Node Distribution</h2>
+    <table>
+      <thead><tr><th>IIB/ACE Node Type</th><th>Count</th><th>Mule Equivalent</th><th>Automation Level</th></tr></thead>
+      <tbody><tr><td>Unknown</td><td>2</td><td><code>logger</code></td><td><span class="badge badge-danger">NONE</span></td></tr>
+<tr><td>MQInput</td><td>1</td><td><code>ibm-mq:listener</code></td><td><span class="badge badge-success">FULL</span></td></tr>
+<tr><td>Compute</td><td>1</td><td><code>ee:transform</code></td><td><span class="badge badge-warning">PARTIAL</span></td></tr>
+<tr><td>MQOutput</td><td>1</td><td><code>ibm-mq:publish</code></td><td><span class="badge badge-success">FULL</span></td></tr></tbody>
+    </table>
+  </div>
+
+  <!-- Before/After Mapping -->
+  <div class="section">
+    <h2>Before / After Migration Mapping</h2>
+    <table>
+      <thead><tr><th>IIB Source Component</th><th>Category</th><th>Mule 4 Target</th><th>Notes</th></tr></thead>
+      <tbody><tr><td><code>MQInput</code></td><td>input</td><td><code>ibm-mq:listener</code></td><td>Auto-generated</td></tr>
+<tr><td><code>Compute</code></td><td>transformation</td><td><code>ee:transform</code></td><td>Partially generated</td></tr>
+<tr><td><code>MQOutput</code></td><td>output</td><td><code>ibm-mq:publish</code></td><td>Auto-generated</td></tr>
+<tr><td>Unknown</td><td>unknown</td><td><em>No mapping</em></td><td>Manual review</td></tr></tbody>
+    </table>
+  </div>
+
+  <!-- Manual Remediation Items -->
+  <div class="section">
+    <h2>Manual Remediation Tasks (0 items)</h2>
+    <p style="color:#28a745;font-weight:600;">✓ No manual remediation required – full automation achieved!</p>
+  </div>
+
+  <!-- Risk Assessment -->
+  <div class="section">
+    <h2>Risk Assessment</h2>
+    <table>
+      <thead><tr><th>Risk Area</th><th>Level</th><th>Description</th><th>Recommendation</th></tr></thead>
+      <tbody><tr><td>No High Risks</td><td><span class="badge badge-success">LOW</span></td><td>Migration appears straightforward</td><td>Perform standard unit testing</td></tr></tbody>
+    </table>
+  </div>
+
+  <!-- Files Converted -->
+  <div class="section">
+    <h2>Conversion Statistics</h2>
+    <table>
+      <thead><tr><th>Category</th><th>Count</th></tr></thead>
+      <tbody>
+        <tr><td>Message Flows</td><td>1</td></tr>
+        <tr><td>Subflows</td><td>0</td></tr>
+        <tr><td>ESQL → DataWeave Transformations</td><td>1</td></tr>
+        <tr><td>XSD Schemas Migrated</td><td>0</td></tr>
+        <tr><td>WSDL Services Migrated</td><td>0</td></tr>
+        <tr><td>Connectors Generated</td><td>2</td></tr>
+        <tr><td>Java Assets (require review)</td><td>0</td></tr>
+        <tr><td>Total Source Files</td><td>2</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+<footer>
+  <p>Generated by <strong>iib-mule-migrator v1.0.0</strong> | IBM IIB/ACE → MuleSoft Mule 4 Migration Accelerator</p>
+</footer>
+</body>
+</html>

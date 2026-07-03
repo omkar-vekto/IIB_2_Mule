@@ -1,0 +1,6 @@
+CREATE COMPUTE MODULE EnterpriseModule
+CREATE PROCEDURE Main() BEGIN
+  MOVE InputRoot.JSON.Data TO OutputRoot.JSON.Data;
+  SET OutputRoot.JSON.Data.status = 'OK';
+END;
+END MODULE;

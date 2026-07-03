@@ -1,0 +1,76 @@
+# Project Intelligence knowledge catalog
+artifact_types:
+  msgflow:
+    kind: flow
+    supported: true
+    automation_level: FULL
+  subflow:
+    kind: subflow
+    supported: true
+    automation_level: FULL
+  esql:
+    kind: esql
+    supported: true
+    automation_level: PARTIAL
+  map:
+    kind: map
+    supported: true
+    automation_level: PARTIAL
+  java:
+    kind: java
+    supported: true
+    automation_level: PARTIAL
+  xsd:
+    kind: xsd
+    supported: true
+    automation_level: PARTIAL
+  wsdl:
+    kind: wsdl
+    supported: true
+    automation_level: PARTIAL
+  bar:
+    kind: bar
+    supported: true
+    automation_level: PARTIAL
+  properties:
+    kind: properties
+    supported: true
+    automation_level: FULL
+  policy:
+    kind: policy
+    supported: false
+    automation_level: NONE
+
+risk_rules:
+  circular_dependency:
+    message: Circular dependency detected between artifacts
+    severity: error
+  dead_artifact:
+    message: Artifact is not referenced by any flow or node
+    severity: warning
+  orphan_transport:
+    message: Transport endpoint has producers or consumers but is not fully linked
+    severity: warning
+  unsupported_artifact:
+    message: Artifact type is not fully supported for automatic migration
+    severity: warning
+  missing_reference:
+    message: Referenced artifact could not be resolved in project inventory
+    severity: error
+  duplicate_asset:
+    message: Duplicate artifact identity detected
+    severity: warning
+  high_risk_java:
+    message: Java asset uses IBM broker APIs requiring manual refactoring
+    severity: warning
+  migration_blocker:
+    message: Unsupported node or missing dependency blocks migration
+    severity: error
+
+mule_reuse_recommendations:
+  shared_esql: "Extract to shared DataWeave module or sub-flow"
+  shared_java: "Extract to Mule Java helper module"
+  shared_schema: "Publish as RAML type or reusable schema module"
+  shared_wsdl: "Import as APIKit/WSC shared service"
+  shared_queue: "Centralize connector config and queue property"
+  shared_subflow: "Convert to Mule sub-flow"

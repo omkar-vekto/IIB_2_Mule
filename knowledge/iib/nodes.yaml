@@ -1,0 +1,523 @@
+# IBM IIB/ACE Message Flow Node Catalog
+# Based on official IBM App Connect Enterprise v11/v12/v13 documentation
+# Source: https://www.ibm.com/docs/en/app-connect/12.0.x
+
+nodes:
+  # =====================================================================
+  # INPUT NODES
+  # =====================================================================
+  - iib_node: MQInput
+    iib_class: ComIbmMQInputNode
+    category: input
+    description: Receives messages from an IBM MQ queue
+    key_properties: [queueName, transactionMode, triggerType, msgDomain]
+    mule_equivalent: ibm-mq:listener
+    mule_connector: mule-ibm-mq-connector
+    mule_config_ref: ibmMqConfig
+    migration_pattern: |
+      <ibm-mq:listener config-ref="{config}" destination="{queueName}" doc:name="{name}"/>
+    automation_level: FULL
+    automatable: true
+
+  - iib_node: MQGet
+    iib_class: ComIbmMQGetNode
+    category: input
+    description: Gets a single message from an IBM MQ queue within a flow
+    key_properties: [queueName, getByMsgId, getByCorrelId, transactionMode]
+    mule_equivalent: ibm-mq:consume
+    mule_connector: mule-ibm-mq-connector
+    mule_config_ref: ibmMqConfig
+    migration_pattern: |
+      <ibm-mq:consume config-ref="{config}" destination="{queueName}" doc:name="{name}"/>
+    automation_level: FULL
+    automatable: true
+
+  - iib_node: JMSInput
+    iib_class: ComIbmJMSInputNode
+    category: input
+    description: Receives messages from a JMS provider
+    key_properties: [destination, destinationType, messageSelector, transactionMode]
+    mule_equivalent: jms:listener
+    mule_connector: mule-jms-connector
+    mule_config_ref: jmsConfig
+    migration_pattern: |
+      <jms:listener config-ref="{config}" destination="{destination}" doc:name="{name}"/>
+    automation_level: FULL
+    automatable: true
+
+  - iib_node: HTTPInput
+    iib_class: ComIbmWSInputNode
+    category: input
+    description: Receives HTTP/HTTPS messages (REST and SOAP-over-HTTP)
+    key_properties: [httpMethodRestriction, path, requestMsgType, responseMsgType]
+    mule_equivalent: http:listener
+    mule_connector: mule-http-connector
+    mule_config_ref: httpListenerConfig
+    migration_pattern: |
+      <http:listener config-ref="{config}" path="{path}" allowedMethods="{methods}" doc:name="{name}"/>
+    automation_level: FULL
+    automatable: true
+
+  - iib_node: SOAPInput
+    iib_class: ComIbmSOAPInputNode
+    category: input
+    description: Receives SOAP web service requests
+    key_properties: [wsdlFile, portName, serviceName, securityProfile]
+    mule_equivalent: apikit-soap:router
+    mule_connector: mule-soapkit-module
+    mule_config_ref: soapkitConfig
+    migration_pattern: |
+      <apikit-soap:router config-ref="{config}" doc:name="{name}"/>
+    automation_level: PARTIAL
+    automatable: true
+
+  - iib_node: FileInput
+    iib_class: ComIbmFileInputNode
+    category: input
+    description: Reads files from a local filesystem directory
+    key_properties: [inputDirectory, fileNamePattern, deleteOnCompletion, moveToDirectory]
+    mule_equivalent: file:listener
+    mule_connector: mule-file-connector
+    mule_config_ref: fileConfig
+    migration_pattern: |
+      <file:listener config-ref="{config}" directory="{inputDirectory}" doc:name="{name}"/>
+    automation_level: FULL
+    automatable: true
+
+  - iib_node: TCPIPServerInput
+    iib_class: ComIbmTCPIPServerInputNode
+    category: input
+    description: Listens for TCP/IP connections on a server port
+    key_properties: [serverPort, dataElementSeparation, requestTimeout]
+    mule_equivalent: sockets:listener
+    mule_connector: mule-sockets-connector
+    mule_config_ref: socketsListenerConfig
+    migration_pattern: |
+      <sockets:send-and-receive config-ref="{config}" doc:name="{name}"/>
+    automation_level: PARTIAL
+    automatable: true
+
+  - iib_node: TCPIPClientInput
+    iib_class: ComIbmTCPIPClientInputNode
+    category: input
+    description: Connects to a remote TCP/IP server to receive data
+    key_properties: [remoteHost, remotePort, requestTimeout]
+    mule_equivalent: sockets:request
+    mule_connector: mule-sockets-connector
+    automation_level: PARTIAL
+    automatable: true
+
+  - iib_node: TimeoutNotification
+    iib_class: ComIbmTimeoutNotificationNode
+    category: input
+    description: Fires based on a schedule or timer trigger
+    key_properties: [startDate, interval, intervalUnit, messageCountLimit]
+    mule_equivalent: scheduler
+    mule_connector: mule-core
+    migration_pattern: |
+      <scheduler doc:name="{name}">
+        <scheduling-strategy>
+          <fixed-frequency frequency="{interval}" timeUnit="{intervalUnit}"/>
+        </scheduling-strategy>
+      </scheduler>
+    automation_level: FULL
+    automatable: true
+
+  - iib_node: CallableInput
+    iib_class: ComIbmCallableInputNode
+    category: input
+    description: Exposes a flow to be called from other flows (callable flow pattern)
+    key_properties: [callableName]
+    mule_equivalent: vm:listener
+    mule_connector: mule-vm-connector
+    migration_pattern: |
+      <vm:listener config-ref="{config}" queueName="{callableName}" doc:name="{name}"/>
+    automation_level: FULL
+    automatable: true
+
+  - iib_node: KafkaConsumer
+    iib_class: ComIbmKafkaConsumerNode
+    category: input
+    description: Consumes messages from an Apache Kafka topic
+    key_properties: [topicName, groupId, bootstrapServers, offset]
+    mule_equivalent: kafka:message-listener
+    mule_connector: mule-kafka-connector
+    automation_level: PARTIAL
+    automatable: true
+
+  - iib_node: MQTTSubscribe
+    iib_class: ComIbmMQTTSubscribeNode
+    category: input
+    description: Subscribes to an MQTT broker topic
+    key_properties: [topicString, qosLevel, brokerURL]
+    mule_equivalent: mqtt:listener
+    mule_connector: mule-mqtt-connector
+    automation_level: PARTIAL
+    automatable: true
+
+  # =====================================================================
+  # OUTPUT NODES
+  # =====================================================================
+  - iib_node: MQOutput
+    iib_class: ComIbmMQOutputNode
+    category: output
+    description: Publishes a message to an IBM MQ queue
+    key_properties: [queueName, transactionMode, msgType, persistence]
+    mule_equivalent: ibm-mq:publish
+    mule_connector: mule-ibm-mq-connector
+    mule_config_ref: ibmMqConfig
+    migration_pattern: |
+      <ibm-mq:publish config-ref="{config}" destination="{queueName}" doc:name="{name}"/>
+    automation_level: FULL
+    automatable: true
+
+  - iib_node: JMSOutput
+    iib_class: ComIbmJMSOutputNode
+    category: output
+    description: Publishes a message to a JMS destination
+    key_properties: [destination, destinationType, deliveryMode, priority]
+    mule_equivalent: jms:publish
+    mule_connector: mule-jms-connector
+    mule_config_ref: jmsConfig
+    migration_pattern: |
+      <jms:publish config-ref="{config}" destination="{destination}" doc:name="{name}"/>
+    automation_level: FULL
+    automatable: true
+
+  - iib_node: HTTPRequest
+    iib_class: ComIbmWSRequestNode
+    category: output
+    description: Makes an HTTP/HTTPS outbound request
+    key_properties: [httpMethod, requestUrl, timeout, useSSL]
+    mule_equivalent: http:request
+    mule_connector: mule-http-connector
+    mule_config_ref: httpRequestConfig
+    migration_pattern: |
+      <http:request config-ref="{config}" method="{method}" path="{path}" doc:name="{name}"/>
+    automation_level: FULL
+    automatable: true
+
+  - iib_node: HTTPReply
+    iib_class: ComIbmWSReplyNode
+    category: output
+    description: Sends HTTP response back to HTTP caller
+    key_properties: [httpStatusCode]
+    mule_equivalent: set-payload (implicit in http:listener response)
+    mule_connector: mule-http-connector
+    migration_pattern: |
+      <set-payload value="#[payload]" doc:name="{name}"/>
+    automation_level: FULL
+    automatable: true
+
+  - iib_node: SOAPRequest
+    iib_class: ComIbmSOAPRequestNode
+    category: output
+    description: Invokes an external SOAP web service
+    key_properties: [wsdlFile, operation, endpointUrl, securityProfile]
+    mule_equivalent: wsc:consume
+    mule_connector: mule-wsc-connector
+    migration_pattern: |
+      <wsc:consume config-ref="{config}" operation="{operation}" doc:name="{name}"/>
+    automation_level: PARTIAL
+    automatable: true
+
+  - iib_node: SOAPReply
+    iib_class: ComIbmSOAPReplyNode
+    category: output
+    description: Sends a SOAP response
+    key_properties: []
+    mule_equivalent: apikit-soap:response (implicit)
+    mule_connector: mule-soapkit-module
+    automation_level: PARTIAL
+    automatable: true
+
+  - iib_node: FileOutput
+    iib_class: ComIbmFileOutputNode
+    category: output
+    description: Writes message content to a file
+    key_properties: [outputDirectory, fileNameExpression, append, createDirectory]
+    mule_equivalent: file:write
+    mule_connector: mule-file-connector
+    migration_pattern: |
+      <file:write path="{outputDirectory}/{fileName}" doc:name="{name}"/>
+    automation_level: FULL
+    automatable: true
+
+  - iib_node: TCPIPClientOutput
+    iib_class: ComIbmTCPIPClientOutputNode
+    category: output
+    description: Sends data to a remote TCP/IP server
+    key_properties: [remoteHost, remotePort]
+    mule_equivalent: sockets:send
+    mule_connector: mule-sockets-connector
+    automation_level: PARTIAL
+    automatable: true
+
+  - iib_node: CallableReply
+    iib_class: ComIbmCallableReplyNode
+    category: output
+    description: Returns a response from a callable flow
+    key_properties: []
+    mule_equivalent: vm:publish
+    mule_connector: mule-vm-connector
+    automation_level: FULL
+    automatable: true
+
+  - iib_node: KafkaProducer
+    iib_class: ComIbmKafkaProducerNode
+    category: output
+    description: Publishes messages to an Apache Kafka topic
+    key_properties: [topicName, bootstrapServers, partitionKey]
+    mule_equivalent: kafka:publish
+    mule_connector: mule-kafka-connector
+    automation_level: PARTIAL
+    automatable: true
+
+  - iib_node: MQTTPublish
+    iib_class: ComIbmMQTTPublishNode
+    category: output
+    description: Publishes a message to an MQTT broker topic
+    key_properties: [topicString, qosLevel, brokerURL]
+    mule_equivalent: mqtt:publish
+    mule_connector: mule-mqtt-connector
+    automation_level: PARTIAL
+    automatable: true
+
+  # =====================================================================
+  # TRANSFORMATION NODES
+  # =====================================================================
+  - iib_node: Compute
+    iib_class: ComIbmComputeNode
+    category: transformation
+    description: Runs ESQL code to manipulate message content
+    key_properties: [computeExpression, esqlModule]
+    mule_equivalent: ee:transform
+    mule_connector: mule-ee-core
+    migration_pattern: |
+      <ee:transform doc:name="{name}">
+        <ee:message><ee:set-payload resource="classpath:dwl/{name}.dwl"/></ee:message>
+      </ee:transform>
+    automation_level: PARTIAL
+    automatable: true
+
+  - iib_node: JavaCompute
+    iib_class: ComIbmJavaComputeNode
+    category: transformation
+    description: Runs Java code for message manipulation; uses MbMessage API
+    key_properties: [javaClass, inputTerminals, outputTerminals]
+    mule_equivalent: java:invoke-static
+    mule_connector: mule-java-module
+    automation_level: PARTIAL
+    automatable: true
+
+  - iib_node: Mapping
+    iib_class: ComIbmMappingNode
+    category: transformation
+    description: Graphical data mapping between source and target schemas
+    key_properties: [mappingFile]
+    mule_equivalent: ee:transform
+    mule_connector: mule-ee-core
+    automation_level: PARTIAL
+    automatable: true
+
+  - iib_node: XSLTransform
+    iib_class: ComIbmXSLTransformNode
+    category: transformation
+    description: Applies an XSLT stylesheet to transform XML
+    key_properties: [xsltFile, parameters]
+    mule_equivalent: ee:transform (XSLT via DataWeave Xml module)
+    mule_connector: mule-ee-core
+    automation_level: PARTIAL
+    automatable: true
+
+  - iib_node: ResetContentDescriptor
+    iib_class: ComIbmResetContentDescriptorNode
+    category: transformation
+    description: Sets the message domain and parser options
+    key_properties: [messageDomain, messageSet, messageType]
+    mule_equivalent: set-variable (contentType)
+    mule_connector: mule-core
+    automation_level: FULL
+    automatable: true
+
+  - iib_node: DotNETCompute
+    iib_class: ComIbmDotNETComputeNode
+    category: transformation
+    description: Runs .NET code for message transformation
+    key_properties: [assemblyPath, className, methodName]
+    mule_equivalent: MANUAL - no direct equivalent; Java interop recommended
+    mule_connector: mule-java-module
+    automation_level: NONE
+    automatable: false
+
+  # =====================================================================
+  # ROUTING NODES
+  # =====================================================================
+  - iib_node: Filter
+    iib_class: ComIbmFilterNode
+    category: routing
+    description: Routes messages to true or false terminal based on a condition
+    key_properties: [filterExpression, applyToLabel]
+    mule_equivalent: choice
+    mule_connector: mule-core
+    migration_pattern: |
+      <choice doc:name="{name}">
+        <when expression="#[{condition}]"/>
+        <otherwise/>
+      </choice>
+    automation_level: PARTIAL
+    automatable: true
+
+  - iib_node: Route
+    iib_class: ComIbmRouteNode
+    category: routing
+    description: Routes messages to one of several output terminals based on expression
+    key_properties: [distributionMode, filterExpression]
+    mule_equivalent: choice
+    mule_connector: mule-core
+    automation_level: PARTIAL
+    automatable: true
+
+  - iib_node: RouteToLabel
+    iib_class: ComIbmRouteToLabelNode
+    category: routing
+    description: Routes flow execution to a named Label node
+    key_properties: [labelName]
+    mule_equivalent: flow-ref
+    mule_connector: mule-core
+    automation_level: FULL
+    automatable: true
+
+  - iib_node: Label
+    iib_class: ComIbmLabelNode
+    category: routing
+    description: Named execution target for RouteToLabel nodes
+    key_properties: [labelName]
+    mule_equivalent: logger (marker only)
+    mule_connector: mule-core
+    automation_level: FULL
+    automatable: true
+
+  - iib_node: FlowOrder
+    iib_class: ComIbmFlowOrderNode
+    category: routing
+    description: Executes connected branches sequentially
+    key_properties: []
+    mule_equivalent: sequential (default Mule behavior)
+    mule_connector: mule-core
+    automation_level: FULL
+    automatable: true
+
+  - iib_node: Collector
+    iib_class: ComIbmCollectorNode
+    category: routing
+    description: Collects messages from multiple sources into a single output
+    key_properties: [messageSetsPerCount, timeout]
+    mule_equivalent: scatter-gather (with custom aggregation)
+    mule_connector: mule-core
+    automation_level: PARTIAL
+    automatable: true
+
+  - iib_node: AggregateControl
+    iib_class: ComIbmAggregateControlNode
+    category: routing
+    description: Controls message aggregation process
+    key_properties: [timeout, aggregationExpression]
+    mule_equivalent: scatter-gather
+    mule_connector: mule-core
+    automation_level: PARTIAL
+    automatable: true
+
+  - iib_node: AggregateRequest
+    iib_class: ComIbmAggregateRequestNode
+    category: routing
+    description: Sends fan-out requests for aggregation
+    key_properties: [aggregateExpression]
+    mule_equivalent: scatter-gather route
+    mule_connector: mule-core
+    automation_level: PARTIAL
+    automatable: true
+
+  - iib_node: AggregateReply
+    iib_class: ComIbmAggregateReplyNode
+    category: routing
+    description: Receives and combines fan-in replies
+    key_properties: []
+    mule_equivalent: scatter-gather (result aggregation)
+    mule_connector: mule-core
+    automation_level: PARTIAL
+    automatable: true
+
+  # =====================================================================
+  # ERROR HANDLING NODES
+  # =====================================================================
+  - iib_node: Throw
+    iib_class: ComIbmThrowNode
+    category: error
+    description: Raises a named user exception in the flow
+    key_properties: [exceptionName, message, override]
+    mule_equivalent: raise-error
+    mule_connector: mule-core
+    migration_pattern: |
+      <raise-error type="APP:{errorCode}" description="{message}" doc:name="{name}"/>
+    automation_level: FULL
+    automatable: true
+
+  - iib_node: TryCatch
+    iib_class: ComIbmTryCatchNode
+    category: error
+    description: Wraps nodes in try scope; routes to catch on exception
+    key_properties: [catchTerminalName]
+    mule_equivalent: try (error-handler)
+    mule_connector: mule-core
+    migration_pattern: |
+      <try doc:name="{name}">
+        <!-- flow steps -->
+        <error-handler>
+          <on-error-continue type="ANY"><logger level="ERROR" message="#[error.description]"/></on-error-continue>
+        </error-handler>
+      </try>
+    automation_level: PARTIAL
+    automatable: true
+
+  - iib_node: Trace
+    iib_class: ComIbmTraceNode
+    category: error
+    description: Logs message content for diagnostic purposes
+    key_properties: [traceLevel, message, buildTree, destination]
+    mule_equivalent: logger
+    mule_connector: mule-core
+    migration_pattern: |
+      <logger level="{level}" message="#[payload]" doc:name="{name}"/>
+    automation_level: FULL
+    automatable: true
+
+  # =====================================================================
+  # DATABASE NODES
+  # =====================================================================
+  - iib_node: Database
+    iib_class: ComIbmDatabaseNode
+    category: connector
+    description: Executes SQL statements against a configured data source
+    key_properties: [dataSourceName, sql, transactionMode]
+    mule_equivalent: db:select / db:insert / db:update / db:delete
+    mule_connector: mule-db-connector
+    migration_pattern: |
+      <db:select config-ref="{config}" doc:name="{name}">
+        <db:sql>{sql}</db:sql>
+      </db:select>
+    automation_level: PARTIAL
+    automatable: true
+
+  # =====================================================================
+  # SECURITY NODES
+  # =====================================================================
+  - iib_node: SecurityPEP
+    iib_class: ComIbmSecurityPEPNode
+    category: security
+    description: Enforces a security policy (authentication/authorization)
+    key_properties: [authorizationPolicyName, propagateSuccessMessage]
+    mule_equivalent: validation module + OAuth2 policy (API Gateway)
+    mule_connector: mule-validation-module
+    automation_level: PARTIAL
+    automatable: false

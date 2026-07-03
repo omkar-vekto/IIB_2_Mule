@@ -1,0 +1,110 @@
+# Mule 4 Error Types and Handling Patterns
+
+error_types:
+  core:
+    - type: MULE:ANY
+      description: Matches any error
+    - type: MULE:EXPRESSION
+      description: DataWeave/MEL expression evaluation error
+    - type: MULE:CONNECTIVITY
+      description: Connection failed or lost
+    - type: MULE:RETRY_EXHAUSTED
+      description: All retry attempts exhausted
+    - type: MULE:TIMEOUT
+      description: Operation timed out
+    - type: MULE:ROUTING
+      description: Routing decision failed
+    - type: MULE:STREAM_MAXIMUM_SIZE_EXCEEDED
+      description: Stream exceeded max bytes
+
+  http:
+    - type: HTTP:BAD_REQUEST
+      http_status: 400
+    - type: HTTP:UNAUTHORIZED
+      http_status: 401
+    - type: HTTP:FORBIDDEN
+      http_status: 403
+    - type: HTTP:NOT_FOUND
+      http_status: 404
+    - type: HTTP:METHOD_NOT_ALLOWED
+      http_status: 405
+    - type: HTTP:TIMEOUT
+      http_status: 408
+    - type: HTTP:INTERNAL_SERVER_ERROR
+      http_status: 500
+    - type: HTTP:SERVICE_UNAVAILABLE
+      http_status: 503
+
+  db:
+    - type: DB:BAD_SQL_SYNTAX
+    - type: DB:CANNOT_LOAD_DRIVER
+    - type: DB:CONNECTIVITY
+    - type: DB:QUERY_EXECUTION
+    - type: DB:TRANSACTION
+
+  jms:
+    - type: JMS:CONNECTIVITY
+    - type: JMS:CONSUMER_CREATION
+    - type: JMS:DESTINATION_NOT_FOUND
+    - type: JMS:TIMEOUT
+
+  ibm_mq:
+    - type: IBM-MQ:CONNECTIVITY
+    - type: IBM-MQ:CONSUMING
+    - type: IBM-MQ:DESTINATION_NOT_FOUND
+    - type: IBM-MQ:TIMEOUT
+
+  app:
+    - type: "APP:VALIDATION_ERROR"
+      description: Custom application validation failure
+    - type: "APP:PROCESSING_ERROR"
+      description: General processing error
+
+iib_to_mule_exception_mapping:
+  - iib_exception: BIP2230E
+    description: Message contains no body
+    mule_error: "APP:MISSING_BODY"
+
+  - iib_exception: BIP2812E
+    description: ESQL evaluation failure
+    mule_error: "MULE:EXPRESSION"
+
+  - iib_exception: BIP1036E
+    description: Timeout waiting for message
+    mule_error: "MULE:TIMEOUT"
+
+  - iib_exception: BIP4148E
+    description: Database operation failed
+    mule_error: "DB:QUERY_EXECUTION"
+
+  - iib_exception: BIP3211E
+    description: MQ reason code error
+    mule_error: "IBM-MQ:CONSUMING"
+
+error_handler_patterns:
+  retry_http: |
+    <until-successful maxRetries="3" millisBetweenRetries="2000" doc:name="Retry HTTP">
+      <http:request config-ref="httpRequestConfig" method="POST" path="/submit"/>
+    </until-successful>
+
+  log_and_continue: |
+    <error-handler>
+      <on-error-continue type="ANY" enableNotifications="true" logException="true">
+        <logger level="ERROR" message="#['Error in ' ++ flow.name ++ ': ' ++ error.description]"/>
+      </on-error-continue>
+    </error-handler>
+
+  dead_letter: |
+    <error-handler>
+      <on-error-continue type="ANY">
+        <logger level="ERROR" message="#[error.description]"/>
+        <ibm-mq:publish config-ref="ibmMqConfig" destination="${ibmmq.queue.deadletter}"/>
+      </on-error-continue>
+    </error-handler>
+
+  rollback_transaction: |
+    <error-handler>
+      <on-error-propagate type="ANY">
+        <logger level="ERROR" message="#['Transaction rolled back: ' ++ error.description]"/>
+      </on-error-propagate>
+    </error-handler>

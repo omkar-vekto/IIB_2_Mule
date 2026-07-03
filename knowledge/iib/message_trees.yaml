@@ -1,0 +1,552 @@
+# IBM ACE/IIB Message Tree Knowledge Catalog
+# Consumed by MessageTreeRegistry — do not hardcode mappings in code.
+
+trees:
+  - tree_name: InputRoot
+    display_name: Input Message Tree
+    description: Root of the inbound message assembly tree
+    purpose: Read inbound message body, headers, and transport metadata
+    runtime_behaviour: Populated by input nodes before compute; read-only for transformation input
+    read_semantics: Source message content for mapping and routing decisions
+    write_semantics: Generally invalid; writes may corrupt inbound assembly
+    scope: message
+    lifetime: message
+    mutability: read_only
+    transport_effects: []
+    payload_effects: [read]
+    mule_equivalent: payload / attributes
+    mule_expression_template: payload
+    validation_rules:
+      - input_root_write_unsafe
+    confidence: 0.95
+    automation_level: FULL
+    migration_status: supported
+
+  - tree_name: InputRoot
+    domain: JSON
+    display_name: JSON Input Domain
+    description: JSON payload domain under InputRoot
+    purpose: Access structured JSON inbound payload
+    runtime_behaviour: Parsed JSON body available as a named domain
+    read_semantics: Read JSON fields from inbound payload
+    write_semantics: Mutating input JSON is unsafe and non-portable
+    scope: message
+    lifetime: message
+    mutability: read_only
+    transport_effects: []
+    payload_effects: [read]
+    mule_equivalent: payload
+    mule_expression_template: payload
+    output_mime_type: application/json
+    validation_rules: []
+    confidence: 0.98
+    automation_level: FULL
+    migration_status: supported
+
+  - tree_name: InputRoot
+    domain: XMLNSC
+    display_name: XML XMLNSC Input Domain
+    description: XML parsed with XMLNSC domain
+    purpose: Access XML elements and attributes from inbound message
+    runtime_behaviour: XML parsed into XMLNSC tree with namespace control
+    read_semantics: Read XML elements/attributes from inbound payload
+    write_semantics: Input tree mutation is unsafe
+    scope: message
+    lifetime: message
+    mutability: read_only
+    transport_effects: []
+    payload_effects: [read]
+    mule_equivalent: payload
+    mule_expression_template: payload
+    output_mime_type: application/xml
+    confidence: 0.98
+    automation_level: FULL
+    migration_status: supported
+
+  - tree_name: InputRoot
+    domain: BLOB
+    display_name: BLOB Input Domain
+    description: Binary large object input domain
+    purpose: Read opaque binary inbound payload
+    runtime_behaviour: Raw binary content without structural parsing
+    read_semantics: Read binary bytes from inbound message
+    write_semantics: Input BLOB mutation is unsafe
+    scope: message
+    lifetime: message
+    mutability: read_only
+    transport_effects: []
+    payload_effects: [read]
+    mule_equivalent: payload
+    mule_expression_template: payload
+    output_mime_type: application/octet-stream
+    confidence: 0.9
+    automation_level: PARTIAL
+    migration_status: partial
+    manual_review_conditions:
+      - condition: binary_transform
+        reason: Binary payload transforms may need custom DataWeave or Java
+        severity: warning
+
+  - tree_name: InputRoot
+    domain: MRM
+    display_name: MRM Input Domain
+    description: Message Repository Manager domain
+    purpose: Access MRM-modeled fixed/variable messages
+    runtime_behaviour: MRM parser maps physical message to logical model
+    read_semantics: Read MRM-modeled fields
+    write_semantics: Input MRM mutation is unsafe
+    scope: message
+    lifetime: message
+    mutability: read_only
+    transport_effects: []
+    payload_effects: [read]
+    mule_equivalent: payload
+    mule_expression_template: payload
+    confidence: 0.75
+    automation_level: PARTIAL
+    migration_status: partial
+    manual_review_conditions:
+      - condition: mrm_domain
+        reason: MRM domain may require DFDL or custom schema migration
+        severity: warning
+
+  - tree_name: InputRoot
+    domain: DFDL
+    display_name: DFDL Input Domain
+    description: Data Format Description Language parsed domain
+    purpose: Access DFDL-described fixed and delimited messages
+    runtime_behaviour: DFDL parser produces logical data tree
+    read_semantics: Read DFDL logical fields
+    write_semantics: Input DFDL mutation is unsafe
+    scope: message
+    lifetime: message
+    mutability: read_only
+    transport_effects: []
+    payload_effects: [read]
+    mule_equivalent: payload
+    mule_expression_template: payload
+    confidence: 0.7
+    automation_level: PARTIAL
+    migration_status: partial
+    manual_review_conditions:
+      - condition: dfdl_domain
+        reason: DFDL schemas require explicit Mule DFDL module migration
+        severity: warning
+
+  - tree_name: InputRoot
+    domain: SOAP
+    display_name: SOAP Input Domain
+    description: SOAP body domain under InputRoot
+    purpose: Access SOAP envelope and body elements
+    runtime_behaviour: SOAP parser exposes body and header elements
+    read_semantics: Read SOAP body/header fields
+    write_semantics: Input SOAP mutation is unsafe
+    scope: message
+    lifetime: message
+    mutability: read_only
+    transport_effects: []
+    payload_effects: [read]
+    mule_equivalent: payload
+    mule_expression_template: payload
+    output_mime_type: application/xml
+    confidence: 0.85
+    automation_level: PARTIAL
+    migration_status: partial
+
+  - tree_name: InputRoot
+    domain: MQMD
+    display_name: MQMD under InputRoot
+    description: MQ message descriptor on inbound message
+    purpose: Read MQ transport metadata (MsgId, CorrelId, ReplyToQ)
+    runtime_behaviour: MQ input node populates MQMD fields
+    read_semantics: Read MQ header fields for routing and correlation
+    write_semantics: MQMD write on input may affect downstream MQ behaviour
+    scope: message
+    lifetime: message
+    mutability: read_write
+    transport_effects: [mq_metadata]
+    payload_effects: []
+    mule_equivalent: attributes.headers
+    mule_expression_template: attributes.headers
+    confidence: 0.92
+    automation_level: FULL
+    migration_status: supported
+
+  - tree_name: InputRoot
+    domain: HTTPInputHeader
+    display_name: HTTP Input Headers
+    description: HTTP request headers on inbound message
+    purpose: Read HTTP request header values
+    runtime_behaviour: HTTP input node exposes request headers
+    read_semantics: Read HTTP request headers
+    write_semantics: Header mutation on input is non-standard
+    scope: message
+    lifetime: message
+    mutability: read_only
+    transport_effects: [http_headers]
+    payload_effects: []
+    mule_equivalent: attributes.headers
+    mule_expression_template: attributes.headers
+    confidence: 0.95
+    automation_level: FULL
+    migration_status: supported
+    lookup_aliases: [HTTPInputHeader]
+
+  - tree_name: OutputRoot
+    display_name: Output Message Tree
+    description: Root of the outbound message assembly tree
+    purpose: Create or replace outbound message body and metadata
+    runtime_behaviour: Compute nodes write OutputRoot to construct reply/forward message
+    read_semantics: Read previously written output fields
+    write_semantics: Creates or replaces outbound message assembly
+    scope: message
+    lifetime: message
+    mutability: write_only
+    transport_effects: []
+    payload_effects: [write]
+    mule_equivalent: DataWeave output / set-payload
+    mule_expression_template: payload
+    validation_rules:
+      - output_root_required_for_reply
+    confidence: 0.95
+    automation_level: FULL
+    migration_status: supported
+
+  - tree_name: OutputRoot
+    domain: JSON
+    display_name: JSON Output Domain
+    description: JSON output payload domain
+    purpose: Write structured JSON response payload
+    runtime_behaviour: Creates JSON body in outbound message
+    read_semantics: Read fields from output JSON being built
+    write_semantics: Creates JSON payload — maps to DataWeave output
+    scope: message
+    lifetime: message
+    mutability: read_write
+    transport_effects: []
+    payload_effects: [write]
+    mule_equivalent: DataWeave output
+    mule_expression_template: payload
+    output_mime_type: application/json
+    confidence: 0.98
+    automation_level: FULL
+    migration_status: supported
+
+  - tree_name: OutputRoot
+    domain: XMLNSC
+    display_name: XML XMLNSC Output Domain
+    description: XML output domain with namespace control
+    purpose: Write XML response with namespace handling
+    runtime_behaviour: Creates XMLNSC tree in outbound message
+    read_semantics: Read output XML fields being constructed
+    write_semantics: Creates XML payload — maps to DataWeave output application/xml
+    scope: message
+    lifetime: message
+    mutability: read_write
+    transport_effects: []
+    payload_effects: [write]
+    mule_equivalent: DataWeave output
+    mule_expression_template: payload
+    output_mime_type: application/xml
+    confidence: 0.98
+    automation_level: FULL
+    migration_status: supported
+
+  - tree_name: OutputRoot
+    domain: BLOB
+    display_name: BLOB Output Domain
+    description: Binary output domain
+    purpose: Write opaque binary response
+    runtime_behaviour: Sets raw binary outbound body
+    read_semantics: Read binary output being built
+    write_semantics: Creates binary payload
+    scope: message
+    lifetime: message
+    mutability: read_write
+    transport_effects: []
+    payload_effects: [write]
+    mule_equivalent: DataWeave output
+    mule_expression_template: payload
+    output_mime_type: application/octet-stream
+    confidence: 0.85
+    automation_level: PARTIAL
+    migration_status: partial
+
+  - tree_name: OutputRoot
+    domain: MRM
+    display_name: MRM Output Domain
+    purpose: Write MRM-modeled outbound messages
+    runtime_behaviour: MRM serializer builds physical message
+    read_semantics: Read MRM output fields
+    write_semantics: Creates MRM-modeled outbound message
+    scope: message
+    lifetime: message
+    mutability: read_write
+    transport_effects: []
+    payload_effects: [write]
+    mule_equivalent: DataWeave output
+    mule_expression_template: payload
+    confidence: 0.7
+    automation_level: PARTIAL
+    migration_status: partial
+
+  - tree_name: OutputRoot
+    domain: DFDL
+    display_name: DFDL Output Domain
+    purpose: Write DFDL-described outbound messages
+    runtime_behaviour: DFDL serializer produces physical message
+    read_semantics: Read DFDL logical output fields
+    write_semantics: Creates DFDL logical output tree
+    scope: message
+    lifetime: message
+    mutability: read_write
+    transport_effects: []
+    payload_effects: [write]
+    mule_equivalent: DataWeave output
+    mule_expression_template: payload
+    confidence: 0.7
+    automation_level: PARTIAL
+    migration_status: partial
+
+  - tree_name: OutputRoot
+    domain: SOAP
+    display_name: SOAP Output Domain
+    purpose: Write SOAP response body
+    runtime_behaviour: SOAP output assembly
+    read_semantics: Read SOAP output fields
+    write_semantics: Creates SOAP response body
+    scope: message
+    lifetime: message
+    mutability: read_write
+    transport_effects: []
+    payload_effects: [write]
+    mule_equivalent: DataWeave output
+    mule_expression_template: payload
+    output_mime_type: application/xml
+    confidence: 0.85
+    automation_level: PARTIAL
+    migration_status: partial
+
+  - tree_name: Environment
+    display_name: Environment Tree
+    description: Global flow execution environment variables
+    purpose: Store flow-scoped variables accessible across nodes
+    runtime_behaviour: Persists for message path through the flow; survives PROPAGATE within flow
+    read_semantics: Read flow-scoped variables (e.g. Environment.Variables.*)
+    write_semantics: Set flow variables — no payload mutation
+    scope: flow
+    lifetime: flow
+    mutability: read_write
+    transport_effects: []
+    payload_effects: []
+    mule_equivalent: vars
+    mule_expression_template: vars
+    validation_rules:
+      - environment_shared_state
+    confidence: 0.95
+    automation_level: FULL
+    migration_status: supported
+    manual_review_conditions:
+      - condition: environment_cross_flow
+        reason: Environment variables shared across nodes need explicit vars mapping
+        severity: info
+
+  - tree_name: LocalEnvironment
+    display_name: Local Environment Tree
+    description: Node-local environment for routing and destination overrides
+    purpose: Control routing, destinations, and node-local context
+    runtime_behaviour: Scoped to current node execution; used for Destination, Route, Request
+    read_semantics: Read routing and destination context
+    write_semantics: Override destinations and routing — may affect transport
+    scope: node
+    lifetime: node
+    mutability: read_write
+    transport_effects: [routing, destination_override]
+    payload_effects: []
+    mule_equivalent: vars
+    mule_expression_template: vars
+    validation_rules:
+      - local_environment_destination
+    confidence: 0.85
+    automation_level: PARTIAL
+    migration_status: partial
+    manual_review_conditions:
+      - condition: destination_override
+        reason: LocalEnvironment.Destination overrides need connector-specific mapping
+        severity: warning
+
+  - tree_name: InputLocalEnvironment
+    display_name: Input Local Environment
+    description: Local environment captured at input node
+    purpose: Access input-time routing context and pipe information
+    runtime_behaviour: Snapshot of local environment at message arrival
+    read_semantics: Read input-time routing metadata
+    write_semantics: Generally read-only snapshot
+    scope: node
+    lifetime: message
+    mutability: read_only
+    transport_effects: [routing]
+    payload_effects: []
+    mule_equivalent: vars.localEnvironment
+    mule_expression_template: vars.localEnvironment
+    confidence: 0.9
+    automation_level: PARTIAL
+    migration_status: partial
+
+  - tree_name: ExceptionList
+    display_name: Exception List
+    description: Error and exception information tree
+    purpose: Access thrown/caught exception details
+    runtime_behaviour: Populated on THROW or in catch handlers
+    read_semantics: Read exception text, labels, and message inserts
+    write_semantics: Populate exception information on THROW
+    scope: error
+    lifetime: message
+    mutability: read_write
+    transport_effects: []
+    payload_effects: []
+    mule_equivalent: error
+    mule_expression_template: error
+    confidence: 0.9
+    automation_level: FULL
+    migration_status: supported
+
+  - tree_name: Properties
+    display_name: Message Properties
+    description: User-defined message properties
+    purpose: Read/write opaque message properties independent of body
+    runtime_behaviour: Travels with message through the integration flow
+    read_semantics: Read message properties
+    write_semantics: Set message properties — maps to attributes
+    scope: message
+    lifetime: message
+    mutability: read_write
+    transport_effects: []
+    payload_effects: []
+    mule_equivalent: attributes
+    mule_expression_template: attributes
+    confidence: 0.9
+    automation_level: FULL
+    migration_status: supported
+
+  - tree_name: MQMD
+    display_name: MQ Message Descriptor
+    description: Top-level MQMD tree (transport metadata)
+    purpose: Read/write MQ message descriptor fields
+    runtime_behaviour: Controls MQ put/get behaviour and correlation
+    read_semantics: Read MQ header fields
+    write_semantics: Modify MQ headers for outbound messages
+    scope: message
+    lifetime: message
+    mutability: read_write
+    transport_effects: [mq_metadata]
+    payload_effects: []
+    mule_equivalent: attributes.headers
+    mule_expression_template: attributes.headers
+    confidence: 0.92
+    automation_level: FULL
+    migration_status: supported
+
+  - tree_name: RFH2
+    display_name: MQ RFH2 Header
+    description: MQ Rules and Formatting Header version 2
+    purpose: Access JMS/MQRFH2 properties and folders
+    runtime_behaviour: Optional MQ header for JMS properties in MQ messages
+    read_semantics: Read RFH2 folders and properties
+    write_semantics: Write RFH2 headers on outbound MQ messages
+    scope: message
+    lifetime: message
+    mutability: read_write
+    transport_effects: [mq_metadata, jms_properties]
+    payload_effects: []
+    mule_equivalent: attributes.headers
+    mule_expression_template: attributes.headers
+    confidence: 0.8
+    automation_level: PARTIAL
+    migration_status: partial
+
+  - tree_name: HTTPInputHeader
+    display_name: HTTP Input Header Tree
+    description: Standalone HTTP request header tree
+    purpose: Access HTTP request headers outside InputRoot domain
+    runtime_behaviour: Available on HTTP-triggered flows
+    read_semantics: Read HTTP request headers
+    write_semantics: Unusual to write HTTP input headers
+    scope: message
+    lifetime: message
+    mutability: read_only
+    transport_effects: [http_headers]
+    payload_effects: []
+    mule_equivalent: attributes.headers
+    mule_expression_template: attributes.headers
+    confidence: 0.95
+    automation_level: FULL
+    migration_status: supported
+
+  - tree_name: HTTPResponseHeader
+    display_name: HTTP Response Header Tree
+    description: HTTP response headers on outbound message
+    purpose: Set HTTP response status and headers
+    runtime_behaviour: Written before HTTP reply node sends response
+    read_semantics: Read response headers being set
+    write_semantics: Set HTTP response headers — transport effect
+    scope: message
+    lifetime: message
+    mutability: read_write
+    transport_effects: [http_headers]
+    payload_effects: []
+    mule_equivalent: attributes.headers
+    mule_expression_template: attributes.headers
+    confidence: 0.92
+    automation_level: FULL
+    migration_status: supported
+
+  - tree_name: Shared
+    display_name: Shared Variables
+    description: Integration server shared variable store
+    purpose: Cross-flow persistent variables (Shared.Variables.*, Shared.Rows.*)
+    runtime_behaviour: Persists across flows on the integration server
+    read_semantics: Read shared integration variables
+    write_semantics: Write shared state — requires careful Mule Object Store mapping
+    scope: shared
+    lifetime: persistent
+    mutability: read_write
+    transport_effects: []
+    payload_effects: []
+    mule_equivalent: Object Store / vars
+    mule_expression_template: vars
+    validation_rules:
+      - shared_variable_state
+    confidence: 0.7
+    automation_level: PARTIAL
+    migration_status: partial
+    manual_review_conditions:
+      - condition: shared_variable_persistence
+        reason: Shared variables need Object Store or external cache in Mule
+        severity: warning
+
+validation_rules:
+  input_root_write_unsafe:
+    message: Writing to InputRoot may corrupt inbound message assembly
+    severity: warning
+  output_root_required_for_reply:
+    message: OutputRoot write expected for reply/forward patterns
+    severity: info
+  environment_shared_state:
+    message: Environment variables are flow-scoped shared state
+    severity: info
+  local_environment_destination:
+    message: LocalEnvironment.Destination overrides affect message routing
+    severity: warning
+  shared_variable_state:
+    message: Shared variables require persistent store mapping in Mule
+    severity: warning
+  unknown_domain:
+    message: Unknown message domain — manual schema review required
+    severity: error
+  unsupported_tree:
+    message: Unsupported message tree reference
+    severity: error
+  potential_payload_loss:
+    message: Output domain write without corresponding input read may lose payload data
+    severity: warning

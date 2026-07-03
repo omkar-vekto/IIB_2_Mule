@@ -1,0 +1,134 @@
+# Mule 4 Connector XML Templates
+# Used by generators for accurate config generation
+
+connectors:
+  ibm_mq:
+    namespace: "ibm-mq"
+    namespace_url: "http://www.mulesoft.org/schema/mule/ibm-mq"
+    schema_location: "http://www.mulesoft.org/schema/mule/ibm-mq/current/mule-ibm-mq.xsd"
+    config_template: |
+      <ibm-mq:config name="ibmMqConfig" doc:name="IBM MQ Config">
+        <ibm-mq:connection queueManager="${ibmmq.queueManager}"
+          connectionMode="CLIENT"
+          host="${ibmmq.host}"
+          port="${ibmmq.port}"
+          channel="${ibmmq.channel}"
+          username="${ibmmq.username}"
+          password="${ibmmq.password}"/>
+      </ibm-mq:config>
+    listener_template: |
+      <ibm-mq:listener config-ref="ibmMqConfig" destination="${ibmmq.queue.input}"
+        numberOfConsumers="4"
+        transactionalAction="ALWAYS_BEGIN"
+        doc:name="MQ Listener"/>
+    publish_template: |
+      <ibm-mq:publish config-ref="ibmMqConfig" destination="${ibmmq.queue.output}"
+        transactionalAction="JOIN_IF_POSSIBLE"
+        doc:name="MQ Publish"/>
+
+  jms:
+    namespace: "jms"
+    namespace_url: "http://www.mulesoft.org/schema/mule/jms"
+    schema_location: "http://www.mulesoft.org/schema/mule/jms/current/mule-jms.xsd"
+    config_template: |
+      <jms:config name="jmsConfig" doc:name="JMS Config">
+        <jms:active-mq-connection username="${jms.username}" password="${jms.password}"
+          brokerUrl="${jms.brokerUrl}"/>
+      </jms:config>
+
+  http_listener:
+    namespace: "http"
+    namespace_url: "http://www.mulesoft.org/schema/mule/http"
+    schema_location: "http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd"
+    config_template: |
+      <http:listener-config name="httpListenerConfig" doc:name="HTTP Listener Config">
+        <http:listener-connection host="${http.listener.host}" port="${http.listener.port}"/>
+      </http:listener-config>
+    listener_template: |
+      <http:listener config-ref="httpListenerConfig" path="${http.listener.path}"
+        allowedMethods="GET,POST,PUT,DELETE" doc:name="HTTP Listener"/>
+
+  http_request:
+    config_template: |
+      <http:request-config name="httpRequestConfig" doc:name="HTTP Request Config">
+        <http:request-connection host="${http.request.host}" port="${http.request.port}"
+          protocol="${http.request.protocol}"/>
+      </http:request-config>
+    request_template: |
+      <http:request config-ref="httpRequestConfig" method="POST" path="${http.request.path}"
+        responseTimeout="${http.request.timeout}" doc:name="HTTP Request"/>
+
+  database:
+    namespace: "db"
+    namespace_url: "http://www.mulesoft.org/schema/mule/db"
+    schema_location: "http://www.mulesoft.org/schema/mule/db/current/mule-db.xsd"
+    config_template: |
+      <db:config name="dbConfig" doc:name="DB Config">
+        <db:generic-connection url="${db.url}" driverClassName="${db.driver}"
+          user="${db.username}" password="${db.password}"/>
+      </db:config>
+    select_template: |
+      <db:select config-ref="dbConfig" doc:name="DB Select">
+        <db:sql>SELECT * FROM table WHERE id = :id</db:sql>
+        <db:input-parameters>#[{id: payload.id}]</db:input-parameters>
+      </db:select>
+
+  file:
+    namespace: "file"
+    namespace_url: "http://www.mulesoft.org/schema/mule/file"
+    schema_location: "http://www.mulesoft.org/schema/mule/file/current/mule-file.xsd"
+    config_template: |
+      <file:config name="fileConfig" doc:name="File Config">
+        <file:connection workingDir="${file.workingDir}"/>
+      </file:config>
+    listener_template: |
+      <file:listener config-ref="fileConfig" directory="${file.inputDirectory}"
+        includeFiles="*.xml" autoDelete="${file.autoDelete}" doc:name="File Listener"/>
+    write_template: |
+      <file:write path="${file.outputDirectory}/#[vars.fileName]"
+        config-ref="fileConfig" doc:name="File Write"/>
+
+  sftp:
+    namespace: "sftp"
+    namespace_url: "http://www.mulesoft.org/schema/mule/sftp"
+    schema_location: "http://www.mulesoft.org/schema/mule/sftp/current/mule-sftp.xsd"
+    config_template: |
+      <sftp:config name="sftpConfig" doc:name="SFTP Config">
+        <sftp:connection host="${sftp.host}" port="${sftp.port}"
+          username="${sftp.username}" password="${sftp.password}"
+          workingDir="${sftp.workingDir}"/>
+      </sftp:config>
+
+  wsc:
+    namespace: "wsc"
+    namespace_url: "http://www.mulesoft.org/schema/mule/wsc"
+    schema_location: "http://www.mulesoft.org/schema/mule/wsc/current/mule-wsc.xsd"
+    config_template: |
+      <wsc:config name="wscConfig" doc:name="WSC Config">
+        <wsc:connection wsdlLocation="${wsc.wsdlUrl}"
+          service="${wsc.serviceName}" port="${wsc.portName}"
+          address="${wsc.endpointUrl}"/>
+      </wsc:config>
+    consume_template: |
+      <wsc:consume config-ref="wscConfig" operation="{operation}" doc:name="SOAP Consume"/>
+
+  apikit_soap:
+    namespace: "apikit-soap"
+    namespace_url: "http://www.mulesoft.org/schema/mule/apikit-soap"
+    schema_location: "http://www.mulesoft.org/schema/mule/apikit-soap/current/mule-apikit-soap.xsd"
+    config_template: |
+      <apikit-soap:config name="soapkitConfig" wsdlLocation="api/wsdl/{service}.wsdl"
+        service="{service}" port="{port}" doc:name="SOAP APIKit Config"/>
+    router_template: |
+      <apikit-soap:router config-ref="soapkitConfig" doc:name="SOAP Router"/>
+
+  vm:
+    namespace: "vm"
+    namespace_url: "http://www.mulesoft.org/schema/mule/vm"
+    schema_location: "http://www.mulesoft.org/schema/mule/vm/current/mule-vm.xsd"
+    config_template: |
+      <vm:config name="vmConfig" doc:name="VM Config">
+        <vm:queues>
+          <vm:queue queueName="{queueName}" queueType="TRANSIENT"/>
+        </vm:queues>
+      </vm:config>

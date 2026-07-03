@@ -1,0 +1,37 @@
+# DFDL and MRM binary format migration knowledge
+version: "1.0"
+
+formats:
+  DFDL:
+    description: Data Format Description Language physical format
+    migration_status: manual_review
+    mule_equivalent: mule-dfdl-module
+    recommendation: >
+      DFDL models require the Mule DFDL module or custom DataWeave binary parsing.
+      Export DFDL schema and map field layouts manually.
+    confidence: 0.35
+    supported_features:
+      - simple_delimited
+      - fixed_length
+    unsupported_features:
+      - bi_directional_dfdl
+      - shared_dfdl_dictionary
+
+  MRM:
+    description: Message Repository Manager physical format
+    migration_status: manual_review
+    mule_equivalent: custom-java-or-dw
+    recommendation: >
+      MRM dictionaries are IBM-proprietary. Keep Java helpers or recreate
+      message layouts as RAML/XML schemas with manual DataWeave parsing.
+    confidence: 0.3
+    supported_features: []
+    unsupported_features:
+      - mrm_dictionary
+      - mrm_set
+      - tlv_encoding
+
+file_extensions:
+  dfdl: DFDL
+  xml: DFDL
+  mrm: MRM

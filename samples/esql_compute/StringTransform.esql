@@ -1,0 +1,26 @@
+CREATE COMPUTE MODULE StringModule
+  CREATE FUNCTION Main() RETURNS BOOLEAN
+  BEGIN
+    -- String operations
+    SET OutputRoot.JSON.Data.name = UPPER(InputRoot.JSON.Data.name);
+    SET OutputRoot.JSON.Data.code = LOWER(TRIM(InputRoot.JSON.Data.code));
+    SET OutputRoot.JSON.Data.initials = SUBSTRING(InputRoot.JSON.Data.firstName FROM 1 FOR 1) || SUBSTRING(InputRoot.JSON.Data.lastName FROM 1 FOR 1);
+    SET OutputRoot.JSON.Data.nameLength = LENGTH(InputRoot.JSON.Data.name);
+    SET OutputRoot.JSON.Data.fullName = InputRoot.JSON.Data.firstName || ' ' || InputRoot.JSON.Data.lastName;
+
+    -- Numeric operations
+    SET OutputRoot.JSON.Data.price = ROUND(InputRoot.JSON.Data.rawPrice, 2);
+    SET OutputRoot.JSON.Data.discount = ABS(InputRoot.JSON.Data.discountAmount);
+    SET OutputRoot.JSON.Data.taxedAmount = InputRoot.JSON.Data.amount * 1.20;
+
+    -- Date operations
+    SET OutputRoot.JSON.Data.processedDate = CURRENT_DATE;
+    SET OutputRoot.JSON.Data.processedTime = CURRENT_TIMESTAMP;
+
+    -- Null handling
+    SET OutputRoot.JSON.Data.region = COALESCE(InputRoot.JSON.Data.region, 'DEFAULT');
+    SET OutputRoot.JSON.Data.items = CARDINALITY(InputRoot.JSON.Data.items[]);
+
+    RETURN TRUE;
+  END;
+END MODULE;

@@ -1,0 +1,212 @@
+# IIB/ACE Connector → Mule Connector Mapping
+# Covers all major IIB/ACE connection types
+
+connectors:
+  ibm_mq:
+    iib_type: MQ
+    description: IBM MQ message queuing
+    mule_connector: mule-ibm-mq-connector
+    mule_group_id: com.mulesoft.connectors
+    mule_artifact_id: mule-ibm-mq-connector
+    mule_version: "1.6.24"
+    mule_classifier: mule-plugin
+    requires_external_library: true
+    external_library:
+      group_id: com.ibm.mq
+      artifact_id: com.ibm.mq.allclient
+      version: "9.3.5.1"
+    config_element: ibm-mq:config
+    connection_element: ibm-mq:connection
+    iib_properties_to_mule:
+      queueName: destination
+      queueManager: queueManager
+      channelName: channel
+      hostName: host
+      port: port
+      userId: username
+      password: password
+      sslCipherSuite: tlsContext
+      transactionMode: transactionalAction
+
+  jms:
+    iib_type: JMS
+    description: Java Message Service (generic JMS 1.1/2.0)
+    mule_connector: mule-jms-connector
+    mule_group_id: org.mule.connectors
+    mule_artifact_id: mule-jms-connector
+    mule_version: "1.9.6"
+    mule_classifier: mule-plugin
+    config_element: jms:config
+    connection_element: jms:active-mq-connection
+    iib_properties_to_mule:
+      destination: destination
+      messageType: destinationType
+      persistence: persistentDelivery
+
+  http:
+    iib_type: HTTP
+    description: HTTP/HTTPS connectivity
+    mule_connector: mule-http-connector
+    mule_group_id: org.mule.connectors
+    mule_artifact_id: mule-http-connector
+    mule_version: "1.10.3"
+    mule_classifier: mule-plugin
+    config_element: http:listener-config
+    connection_element: http:listener-connection
+    iib_properties_to_mule:
+      httpMethodRestriction: allowedMethods
+      path: path
+      requestUrl: path
+      timeout: responseTimeout
+
+  database:
+    iib_type: DATABASE
+    description: JDBC database connectivity
+    mule_connector: mule-db-connector
+    mule_group_id: org.mule.connectors
+    mule_artifact_id: mule-db-connector
+    mule_version: "1.14.13"
+    mule_classifier: mule-plugin
+    config_element: db:config
+    connection_element: db:generic-connection
+    db_drivers:
+      oracle:
+        group_id: com.oracle.database.jdbc
+        artifact_id: ojdbc11
+        version: "23.9.0.25.07"
+        url_pattern: "jdbc:oracle:thin:@{host}:{port}:{service}"
+      mssql:
+        group_id: com.microsoft.sqlserver
+        artifact_id: mssql-jdbc
+        version: "12.4.1.jre11"
+        url_pattern: "jdbc:sqlserver://{host}:{port};databaseName={db}"
+      db2:
+        group_id: com.ibm.db2
+        artifact_id: jcc
+        version: "11.5.8.0"
+        url_pattern: "jdbc:db2://{host}:{port}/{db}"
+      mysql:
+        group_id: mysql
+        artifact_id: mysql-connector-java
+        version: "8.0.33"
+        url_pattern: "jdbc:mysql://{host}:{port}/{db}"
+      postgresql:
+        group_id: org.postgresql
+        artifact_id: postgresql
+        version: "42.6.0"
+        url_pattern: "jdbc:postgresql://{host}:{port}/{db}"
+
+  file:
+    iib_type: FILE
+    description: Local filesystem file operations
+    mule_connector: mule-file-connector
+    mule_group_id: org.mule.connectors
+    mule_artifact_id: mule-file-connector
+    mule_version: "1.6.1"
+    mule_classifier: mule-plugin
+    config_element: file:config
+    connection_element: file:connection
+    iib_properties_to_mule:
+      inputDirectory: workingDir
+      fileNamePattern: includeFiles
+      moveToDirectory: moveToDirectory
+      deleteOnCompletion: autoDelete
+
+  sftp:
+    iib_type: SFTP
+    description: SFTP file transfer
+    mule_connector: mule-sftp-connector
+    mule_group_id: org.mule.connectors
+    mule_artifact_id: mule-sftp-connector
+    mule_version: "2.4.1"
+    mule_classifier: mule-plugin
+    config_element: sftp:config
+    connection_element: sftp:connection
+    iib_properties_to_mule:
+      remoteHost: host
+      remotePort: port
+      userId: username
+      password: password
+      sftpDirectory: workingDir
+
+  soap_consumer:
+    iib_type: SOAP_WSC
+    description: SOAP web service consumer
+    mule_connector: mule-wsc-connector
+    mule_group_id: org.mule.connectors
+    mule_artifact_id: mule-wsc-connector
+    mule_version: "2.1.1"
+    mule_classifier: mule-plugin
+    config_element: wsc:config
+    connection_element: wsc:connection
+    iib_properties_to_mule:
+      wsdlFile: wsdlLocation
+      portName: port
+      serviceName: service
+
+  soap_server:
+    iib_type: SOAP_APIKIT
+    description: SOAP web service provider (APIKit for SOAP)
+    mule_connector: mule-soapkit-module
+    mule_group_id: org.mule.modules
+    mule_artifact_id: mule-soapkit-module
+    mule_version: "1.6.0"
+    mule_classifier: mule-plugin
+
+  kafka:
+    iib_type: KAFKA
+    description: Apache Kafka messaging
+    mule_connector: mule-kafka-connector
+    mule_group_id: com.mulesoft.connectors
+    mule_artifact_id: mule-kafka-connector
+    mule_version: "4.5.0"
+    mule_classifier: mule-plugin
+    iib_properties_to_mule:
+      topicName: topic
+      bootstrapServers: bootstrapServers
+      groupId: groupId
+
+  java_module:
+    iib_type: JAVA
+    description: Java custom code execution
+    mule_connector: mule-java-module
+    mule_group_id: org.mule.modules
+    mule_artifact_id: mule-java-module
+    mule_version: "1.2.13"
+    mule_classifier: mule-plugin
+
+  vm:
+    iib_type: CALLABLE
+    description: In-memory messaging (replaces IIB callable flows)
+    mule_connector: mule-vm-connector
+    mule_group_id: org.mule.connectors
+    mule_artifact_id: mule-vm-connector
+    mule_version: "2.1.1"
+    mule_classifier: mule-plugin
+
+  sockets:
+    iib_type: TCPIP
+    description: TCP/IP socket connectivity
+    mule_connector: mule-sockets-connector
+    mule_group_id: org.mule.connectors
+    mule_artifact_id: mule-sockets-connector
+    mule_version: "1.2.4"
+    mule_classifier: mule-plugin
+
+  objectstore:
+    iib_type: STATE
+    description: Persistent key-value storage
+    mule_connector: mule-objectstore-connector
+    mule_group_id: org.mule.connectors
+    mule_artifact_id: mule-objectstore-connector
+    mule_version: "1.2.5"
+    mule_classifier: mule-plugin
+
+  validation:
+    iib_type: VALIDATION
+    description: Message validation utilities
+    mule_connector: mule-validation-module
+    mule_group_id: org.mule.modules
+    mule_artifact_id: mule-validation-module
+    mule_version: "2.0.6"
+    mule_classifier: mule-plugin

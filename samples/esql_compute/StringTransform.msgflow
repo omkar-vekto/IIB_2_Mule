@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ecore:EObject xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore"
+               xmlns:ComIbmWSInputNode="com.ibm.broker.config.appdev.nodes.HTTPInputNode"
+               xmlns:ComIbmComputeNode="com.ibm.broker.config.appdev.nodes.ComputeNode"
+               xmlns:ComIbmWSReplyNode="com.ibm.broker.config.appdev.nodes.HTTPReplyNode">
+  <composition>
+    <nodes xmi:type="ComIbmWSInputNode:HTTPInputNode" xmi:id="HTTPIn1" name="HTTP Input"
+      httpMethodRestriction="POST" path="/transform">
+      <terminals name="out" labelName="out"/>
+    </nodes>
+    <nodes xmi:type="ComIbmComputeNode:ComputeNode" xmi:id="Compute1" name="String Transform"
+      computeExpression="StringTransform#StringModule">
+      <terminals name="in" labelName="in"/>
+      <terminals name="out" labelName="out"/>
+    </nodes>
+    <nodes xmi:type="ComIbmWSReplyNode:HTTPReplyNode" xmi:id="HTTPReply1" name="HTTP Reply">
+      <terminals name="in" labelName="in"/>
+    </nodes>
+    <connections xmi:id="conn1" sourceNode="HTTPIn1" sourceTerminalName="out"
+      targetNode="Compute1" targetTerminalName="in"/>
+    <connections xmi:id="conn2" sourceNode="Compute1" sourceTerminalName="out"
+      targetNode="HTTPReply1" targetTerminalName="in"/>
+  </composition>
+</ecore:EObject>

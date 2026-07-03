@@ -1,0 +1,38 @@
+# IIB Transaction Modes → Mule Transactional Actions
+
+transaction_modes:
+  - iib_mode: "None"
+    description: No transaction; default for most nodes
+    mule_action: NONE
+    mule_xml: >
+      transactionalAction="NONE"
+
+  - iib_mode: "Automatic"
+    description: Transaction is managed automatically by the broker
+    mule_action: ALWAYS_BEGIN
+    mule_xml: >
+      transactionalAction="ALWAYS_BEGIN"
+
+  - iib_mode: "Client"
+    description: Transaction is controlled by the calling application
+    mule_action: JOIN_IF_POSSIBLE
+    mule_xml: >
+      transactionalAction="JOIN_IF_POSSIBLE"
+
+  - iib_mode: "LocalTransaction"
+    description: Local database or MQ transaction; not XA
+    mule_action: ALWAYS_BEGIN
+    mule_scope_xml: |
+      <try transactionalAction="ALWAYS_BEGIN" transactionType="LOCAL">
+        <!-- transactional operations -->
+      </try>
+
+  - iib_mode: "XA Transaction"
+    description: Two-phase commit across multiple resources
+    mule_action: ALWAYS_BEGIN
+    mule_transaction_type: XA
+    mule_scope_xml: |
+      <try transactionalAction="ALWAYS_BEGIN" transactionType="XA">
+        <!-- XA transactional operations -->
+      </try>
+    notes: "Requires XA-capable drivers and connectors. Test thoroughly."

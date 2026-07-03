@@ -1,0 +1,18 @@
+MQInput: ibm-mq:listener
+MQOutput: ibm-mq:publish
+HTTPInput: http:listener
+HTTPReply: http:response
+HTTPRequest: http:request
+Compute: ee:transform
+Mapping: ee:transform
+Filter: choice
+Route: choice
+Subflow: flow-ref
+Database: db connector
+FileInput: file:listener
+FileOutput: file:write
+SOAPInput: apikit-soap:listener
+SOAPRequest: wsc:consume
+JavaCompute: java:invoke-static
+Trace: logger
+Throw: raise-error

@@ -1,0 +1,19 @@
+SET: object mapping
+IF: if expression
+CASE: match
+WHILE: map
+FOR: map
+SELECT: filter
+INSERT: database insert payload
+UPDATE: database update payload
+DELETE: database delete payload
+THROW: raise-error
+PROPAGATE: flow-ref or route
+functions:
+  CAST: as
+  COALESCE: default
+  TRIM: trim
+  SUBSTRING: substring
+  UPPER: upper
+  LOWER: lower
+  CURRENT_TIMESTAMP: now()

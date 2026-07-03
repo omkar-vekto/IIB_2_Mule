@@ -1,0 +1,66 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "iib-mule-migrator"
+version = "1.0.0"
+description = "Enterprise IBM IIB / ACE to MuleSoft Mule 4 migration accelerator"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Proprietary" }
+keywords = ["ibm", "iib", "ace", "mule", "migration", "integration"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Code Generators",
+]
+dependencies = [
+    "pydantic>=2.7.0",
+    "PyYAML>=6.0.1",
+    "fastapi>=0.111.0",
+    "uvicorn>=0.30.0",
+    "langgraph>=0.2.0",
+    "langchain>=0.2.0",
+    "litellm>=1.40.0",
+    "python-multipart>=0.0.9",
+    "python-dotenv>=1.0.1",
+    "click>=8.1.0",
+    "rich>=13.7.0",
+    "jinja2>=3.1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+    "black>=24.0.0",
+    "ruff>=0.4.0",
+]
+
+[project.scripts]
+iib_mule_migrator = "cli.main:app"
+iib-migrate = "cli.main:app"
+
+[tool.setuptools.packages.find]
+where = [".", "src"]
+include = ["cli*", "src*", "knowledge*"]
+
+[tool.setuptools.package-data]
+"*" = ["*.yaml", "*.yml", "*.json", "*.html", "*.jinja2"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+asyncio_mode = "auto"
+
+[tool.black]
+line-length = 120
+
+[tool.ruff]
+line-length = 120
+select = ["E", "F", "I"]

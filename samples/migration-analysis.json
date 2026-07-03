@@ -1,0 +1,24 @@
+{
+  "sourceProject": "samples\\simple_mq",
+  "applications": 1,
+  "flows": 1,
+  "subflows": 0,
+  "esqlModules": 1,
+  "transformations": 1,
+  "schemas": 0,
+  "services": 0,
+  "connectors": 2,
+  "javaAssets": 0,
+  "nodesByKind": {
+    "MQInput": 1,
+    "Compute": 1,
+    "MQOutput": 1,
+    "Unknown": 2
+  },
+  "totalNodes": 5,
+  "automationPercentage": 60.0,
+  "manualEffort": "40.0%",
+  "manualRemediationItems": [],
+  "complexityScore": "LOW",
+  "sourceFiles": 2
+}

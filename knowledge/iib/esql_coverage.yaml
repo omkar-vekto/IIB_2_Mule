@@ -1,0 +1,75 @@
+# Enterprise ESQL construct coverage registry.
+# status: supported | partial | manual_review
+
+statements:
+  SET: supported
+  DECLARE: supported
+  DECLARE_HANDLER: partial
+  MOVE: supported
+  CREATE_FIELD: supported
+  CREATE_LASTCHILD: supported
+  CREATE_FIRSTCHILD: supported
+  CREATE_NEXTSIBLING: supported
+  CREATE_PREVIOUSSIBLING: supported
+  CREATE_PARSE: partial
+  DELETE_FIELD: supported
+  DELETE: supported
+  PROPAGATE: supported
+  RETURN: supported
+  CALL: supported
+  PASSTHRU: supported
+  SELECT: supported
+  INSERT: supported
+  UPDATE: supported
+  THROW: supported
+  SIGNAL: partial
+  RESIGNAL: partial
+  IF: supported
+  ELSEIF: supported
+  ELSE: supported
+  CASE: supported
+  WHEN: supported
+  WHILE: supported
+  REPEAT: supported
+  LOOP: supported
+  FOR: supported
+  LEAVE: partial
+  ITERATE: partial
+  CREATE_FUNCTION: supported
+  CREATE_PROCEDURE: supported
+  BROKER_SCHEMA: manual_review
+  SHARED_ROW: partial
+
+functions:
+  CAST: supported
+  COALESCE: supported
+  TRIM: supported
+  SUBSTRING: supported
+  POSITION: supported
+  UPPER: supported
+  LOWER: supported
+  OVERLAY: partial
+  REPLACE: supported
+  EXISTS: supported
+  CARDINALITY: supported
+  FIELDNAME: partial
+  FIELDVALUE: partial
+  CURRENT_DATE: supported
+  CURRENT_TIME: supported
+  CURRENT_TIMESTAMP: supported
+  XMLPARSE: partial
+  ASBITSTREAM: manual_review
+  IDENTITY: supported
+  LASTMOVE: manual_review
+
+message_trees:
+  InputRoot: supported
+  OutputRoot: supported
+  Environment: supported
+  LocalEnvironment: supported
+  Shared: partial
+  XMLNSC: supported
+  JSON: supported
+  BLOB: partial
+  MRM: manual_review
+  DFDL: manual_review

@@ -1,0 +1,61 @@
+# XSD schema migration knowledge
+version: "1.0"
+
+type_mappings:
+  string: string
+  boolean: boolean
+  int: integer
+  integer: integer
+  long: integer
+  decimal: number
+  double: number
+  float: number
+  date: date-only
+  dateTime: datetime
+  time: time-only
+  base64Binary: string
+  anyURI: string
+
+complex_patterns:
+  - pattern: extension
+    raml_strategy: inheritance
+    confidence: 0.85
+  - pattern: restriction
+    raml_strategy: facet_validation
+    confidence: 0.9
+  - pattern: choice
+    raml_strategy: union_type
+    confidence: 0.75
+  - pattern: sequence
+    raml_strategy: object_properties
+    confidence: 0.95
+  - pattern: all
+    raml_strategy: object_properties
+    confidence: 0.9
+
+unsupported_features:
+  - any
+  - anyAttribute
+  - key
+  - keyref
+  - unique
+  - substitutionGroup
+
+validation_rules:
+  missing_namespace:
+    severity: warning
+    message: Schema has no targetNamespace
+  broken_import:
+    severity: error
+    message: Import could not be resolved to a project schema
+  circular_reference:
+    severity: warning
+    message: Circular type reference detected
+  unsupported_feature:
+    severity: warning
+    message: XSD feature requires manual migration
+
+raml_defaults:
+  library_file: src/main/resources/api/library.raml
+  types_dir: src/main/resources/api/types
+  examples_dir: src/main/resources/api/examples

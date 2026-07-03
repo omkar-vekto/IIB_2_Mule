@@ -1,0 +1,223 @@
+# ESQL Built-in Function → DataWeave 2.0 Mapping
+# Based on official IBM IIB/ACE ESQL documentation
+# Source: IBM Knowledge Center ESQL Reference
+
+string_functions:
+  - esql: SUBSTRING(string FROM start [FOR length])
+    dw: substring(string, start - 1, length)
+    notes: ESQL is 1-based; DataWeave is 0-based
+    example_esql: "SUBSTRING(Body.Name FROM 1 FOR 3)"
+    example_dw: "payload.Name[0 to 2]"
+
+  - esql: POSITION(search IN source [FROM start])
+    dw: "indexOf(source, search)"
+    notes: Returns -1 if not found in DataWeave; ESQL returns 0
+    example_esql: "POSITION('hello' IN Body.Text)"
+    example_dw: "indexOf(payload.Text, 'hello')"
+
+  - esql: LENGTH(string)
+    dw: sizeOf(string)
+    example_esql: "LENGTH(Body.Name)"
+    example_dw: "sizeOf(payload.Name)"
+
+  - esql: TRIM(BOTH|LEADING|TRAILING trimChar FROM string)
+    dw: "trim(string) or ltrim(string) or rtrim(string)"
+    notes: DataWeave trim functions available via dw::core::Strings module
+    example_esql: "TRIM(BOTH ' ' FROM Body.Name)"
+    example_dw: "trim(payload.Name)"
+
+  - esql: LTRIM(string)
+    dw: ltrim(string)
+    example_dw: "ltrim(payload.Name)"
+
+  - esql: RTRIM(string)
+    dw: rtrim(string)
+    example_dw: "rtrim(payload.Name)"
+
+  - esql: UPPER(string)
+    dw: upper(string)
+    example_esql: "UPPER(Body.Code)"
+    example_dw: "upper(payload.Code)"
+
+  - esql: LOWER(string)
+    dw: lower(string)
+    example_esql: "LOWER(Body.Status)"
+    example_dw: "lower(payload.Status)"
+
+  - esql: REPLACE(source, search, replacement)
+    dw: "replace(source) with replacement using search"
+    notes: DataWeave uses different syntax
+    example_esql: "REPLACE(Body.Text, 'old', 'new')"
+    example_dw: "replace(payload.Text) with 'new' using 'old'"
+
+  - esql: OVERLAY(string PLACING placement FROM start FOR length)
+    dw: "(string[0 to start-2]) ++ placement ++ (string[start+length-1 to -1])"
+    notes: Manual string surgery needed
+
+  - esql: "||  (string concatenation operator)"
+    dw: "++"
+    example_esql: "Body.First || ' ' || Body.Last"
+    example_dw: "payload.First ++ ' ' ++ payload.Last"
+
+date_functions:
+  - esql: CURRENT_DATE
+    dw: "now() as Date"
+    notes: DataWeave returns DateTime; cast to Date for date-only
+    example_dw: "now() as Date"
+
+  - esql: CURRENT_TIME
+    dw: "now() as Time"
+    example_dw: "now() as Time"
+
+  - esql: CURRENT_TIMESTAMP
+    dw: "now()"
+    example_dw: "now()"
+
+  - esql: EXTRACT(field FROM datetime)
+    dw: "datetime.year / datetime.month / datetime.day etc"
+    notes: DataWeave datetime has .year, .month, .day, .hour, .minutes, .seconds
+    example_esql: "EXTRACT(YEAR FROM CURRENT_TIMESTAMP)"
+    example_dw: "now().year"
+
+  - esql: CAST(value AS DATE FORMAT 'yyyyMMdd')
+    dw: "value as Date {format: 'yyyyMMdd'}"
+    example_dw: "payload.dateString as Date {format: 'yyyyMMdd'}"
+
+  - esql: CAST(value AS TIMESTAMP FORMAT pattern)
+    dw: "value as DateTime {format: pattern}"
+    example_dw: "payload.ts as DateTime {format: 'yyyy-MM-dd HH:mm:ss'}"
+
+math_functions:
+  - esql: ABS(number)
+    dw: abs(number)
+    example_dw: "abs(payload.amount)"
+
+  - esql: ROUND(number [, precision])
+    dw: "round(number)"
+    notes: DataWeave round() takes scale parameter
+    example_dw: "round(payload.price)"
+
+  - esql: CEILING(number)
+    dw: ceil(number)
+    example_dw: "ceil(payload.value)"
+
+  - esql: FLOOR(number)
+    dw: floor(number)
+    example_dw: "floor(payload.value)"
+
+  - esql: POWER(base, exponent)
+    dw: "base pow exponent"
+    example_esql: "POWER(2, 10)"
+    example_dw: "2 pow 10"
+
+  - esql: MOD(dividend, divisor)
+    dw: "mod(dividend, divisor)"
+    example_esql: "MOD(10, 3)"
+    example_dw: "10 mod 3"
+
+  - esql: SQRT(number)
+    dw: "sqrt(number)"
+    example_dw: "sqrt(payload.value)"
+
+cast_functions:
+  - esql: CAST(value AS character_type)
+    dw: "value as String"
+    example_esql: "CAST(Body.Number AS CHARACTER)"
+    example_dw: "payload.Number as String"
+
+  - esql: CAST(value AS integer_type)
+    dw: "value as Number"
+    example_esql: "CAST(Body.Amount AS INTEGER)"
+    example_dw: "payload.Amount as Number"
+
+  - esql: CAST(value AS FLOAT)
+    dw: "value as Number"
+    example_dw: "payload.Price as Number"
+
+  - esql: FIELDVALUE(field_reference)
+    dw: "payload.fieldName"
+    notes: Direct field access in DataWeave
+
+  - esql: FIELDTYPE(field_reference)
+    dw: "typeOf(payload.fieldName)"
+    example_dw: "typeOf(payload.fieldName)"
+
+  - esql: FIELDNAME(field_reference)
+    dw: "keysOf(payload)[0]"
+
+list_functions:
+  - esql: CARDINALITY(array_reference)
+    dw: sizeOf(array)
+    example_esql: "CARDINALITY(InputRoot.JSON.Data.Items[])"
+    example_dw: "sizeOf(payload.Items)"
+
+  - esql: EXISTS(field_reference)
+    dw: "payload.fieldName != null"
+    example_esql: "EXISTS(Body.OptionalField)"
+    example_dw: "payload.OptionalField != null"
+
+  - esql: THE(single_element_set)
+    dw: "payload.field[0]"
+    notes: THE() returns the single element of a one-element row set
+
+null_functions:
+  - esql: COALESCE(a, b, c, ...)
+    dw: "a default b"
+    example_esql: "COALESCE(Body.Name, 'Unknown')"
+    example_dw: "payload.Name default 'Unknown'"
+
+  - esql: NULLIF(expr1, expr2)
+    dw: "if (expr1 == expr2) null else expr1"
+    example_esql: "NULLIF(Body.Code, '')"
+    example_dw: "if (payload.Code == '') null else payload.Code"
+
+broker_functions:
+  - esql: PASSTHRU(destination)
+    dw: "// Route message using flow-ref to target connector"
+    notes: Passthrough routing; map to direct connector invocation in Mule
+
+  - esql: PROPAGATE TO LABEL 'label'
+    dw: "<flow-ref name='{label}'/>"
+    notes: PROPAGATE TO is the flow routing equivalent in Mule
+
+environment_references:
+  - esql: InputRoot.JSON.Data
+    dw: "payload"
+    notes: For JSON input domain
+
+  - esql: InputRoot.XMLNSC
+    dw: "payload"
+    notes: For XML XMLNSC domain - DataWeave handles both transparently
+
+  - esql: InputRoot.XMLNS
+    dw: "payload"
+    notes: Older XML domain
+
+  - esql: InputRoot.BLOB.BLOB
+    dw: "payload"
+    notes: Binary payload
+
+  - esql: InputRoot.MQMD.MsgId
+    dw: "attributes.headers.mqmd.MsgId"
+    notes: MQ message descriptor fields from attributes
+
+  - esql: InputRoot.HTTPInputHeader
+    dw: "attributes.headers"
+    notes: HTTP request headers
+
+  - esql: InputRoot.HTTPResponseHeader
+    dw: "attributes.headers (response)"
+
+  - esql: InputLocalEnvironment
+    dw: "vars.localEnvironment"
+    notes: Local environment equivalent stored as Mule variable
+
+  - esql: Environment
+    dw: "vars.environment"
+
+  - esql: OutputRoot.JSON.Data
+    dw: "payload (output)"
+    notes: Write to payload directly
+
+  - esql: OutputRoot.XMLNSC
+    dw: "payload (XML output with output application/xml)"
